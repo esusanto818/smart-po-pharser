@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan AI Dinamis, WA Approval & Privacy Guard - Step 6 AI Integrator</title>
+  <link rel="stylesheet" href="css/responsive-theme.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-titles">
+          <h1>Pengaturan AI, Approval WhatsApp &amp; Privacy Guard</h1>
+          <p>Konfigurasi endpoint LLM, manajemen user &amp; matriks approval WA dinamis, masking entitas sensitif, dan pemantauan token</p>
+        </div>
+        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Navigasi Modul">
+      <a href="index.html">1. Smart PO &amp; Stock</a>
+      <a href="grn.html">2. Penerimaan Barang (GRN)</a>
+      <a href="issue.html">3. Pengeluaran Proyek (Issue)</a>
+      <a href="finance.html">4. Finance</a>
+      <a href="setting.html" class="active">5. Pengaturan</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Konfigurasi Provider &amp; Model AI</h2>
+      <div id="settingsFormContainer">Memuat konfigurasi...</div>
+      <div class="btn-group">
+        <button type="button" id="btnSaveSettings" class="btn btn-primary">Simpan Konfigurasi</button>
+      </div>
+      <div id="statusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Aturan Privacy Guard (Data Masking)</h2>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="newRealText">Teks Asli / Sensitif:</label>
+          <input type="text" id="newRealText" placeholder="Contoh: PT Karya Mandiri">
+        </div>
+        <div>
+          <label class="field-label" for="newMaskedToken">Token Pengganti (Masked):</label>
+          <input type="text" id="newMaskedToken" placeholder="Contoh: VENDOR_01">
+        </div>
+      </div>
+      <div class="btn-group" style="margin-bottom:16px;">
+        <button type="button" id="btnAddMask" class="btn btn-success">Tambah Aturan Masking</button>
+      </div>
+      <div id="waStatusBox" style="margin-top:12px;"></div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Teks Asli</th>
+              <th>Token Pengganti</th>
+            </tr>
+          </thead>
+          <tbody id="maskTableBody">
+            <tr><td colspan="3" class="text-center">Memuat aturan masking...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Manajemen User WhatsApp (wa_users)</h2>
+      <p class="subtext">Nomor dinormalisasi otomatis ke format <code>628...</code> (input <code>08...</code> atau <code>+628...</code> diterima).</p>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="waPhone">Nomor HP:</label>
+          <input type="text" id="waPhone" placeholder="08... / +628... / 628...">
+        </div>
+        <div>
+          <label class="field-label" for="waName">Nama Lengkap:</label>
+          <input type="text" id="waName" placeholder="Contoh: Budi Lapangan">
+        </div>
+        <div>
+          <label class="field-label" for="waRole">Role:</label>
+          <select id="waRole">
+            <option value="REQUESTER">REQUESTER</option>
+            <option value="SUPERVISOR">SUPERVISOR</option>
+            <option value="DIREKTUR">DIREKTUR</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="waActive">Status:</label>
+          <select id="waActive">
+            <option value="1" selected>Aktif</option>
+            <option value="0">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-bottom:16px;">
+        <button type="button" id="btnSaveWaUser" class="btn btn-success">Simpan User</button>
+        <button type="button" id="btnResetWaUser" class="btn btn-secondary">Bersihkan</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomor HP</th>
+              <th>Nama</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="waUsersTableBody">
+            <tr><td colspan="5" class="text-center">Memuat user WA...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Matriks Aturan Approval (wa_approval_rules)</h2>
+      <p class="subtext">Atur 1x approval (Supervisor) atau 2-Level (Supervisor → Direktur) per tipe transaksi, plus batas nominal opsional <code>min_amount_for_l2</code> (jika &gt; 0, nominal di atas nilai ini otomatis naik ke 2 level).</p>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="ruleType">Tipe Transaksi:</label>
+          <input type="text" id="ruleType" placeholder="ALOKASI / GRN / PO / ISSUE / FINANCE">
+        </div>
+        <div>
+          <label class="field-label" for="ruleDesc">Deskripsi:</label>
+          <input type="text" id="ruleDesc" placeholder="Deskripsi singkat">
+        </div>
+        <div>
+          <label class="field-label" for="ruleLevels">Jumlah Level:</label>
+          <select id="ruleLevels">
+            <option value="1">1x Approval (Level 1)</option>
+            <option value="2">2-Level (L1 → L2)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ruleMinAmount">Batas Nominal ke L2 (Rp):</label>
+          <input type="number" id="ruleMinAmount" min="0" step="0.01" value="0">
+        </div>
+        <div>
+          <label class="field-label" for="ruleL1Role">Role Level 1:</label>
+          <select id="ruleL1Role">
+            <option value="SUPERVISOR">SUPERVISOR</option>
+            <option value="DIREKTUR">DIREKTUR</option>
+            <option value="REQUESTER">REQUESTER</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ruleL2Role">Role Level 2:</label>
+          <select id="ruleL2Role">
+            <option value="DIREKTUR">DIREKTUR</option>
+            <option value="SUPERVISOR">SUPERVISOR</option>
+            <option value="REQUESTER">REQUESTER</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ruleActive">Status Aturan:</label>
+          <select id="ruleActive">
+            <option value="1" selected>Aktif</option>
+            <option value="0">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-bottom:16px;">
+        <button type="button" id="btnSaveRule" class="btn btn-success">Simpan Aturan</button>
+        <button type="button" id="btnResetRule" class="btn btn-secondary">Bersihkan</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipe</th>
+              <th>Deskripsi</th>
+              <th>Level</th>
+              <th>Batas L2 (Rp)</th>
+              <th>L1 Role</th>
+              <th>L2 Role</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="waRulesTableBody">
+            <tr><td colspan="8" class="text-center">Memuat aturan approval...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Monitoring Token &amp; Log Permintaan AI</h2>
+      <p id="totalTokensSummary" style="font-weight:600; margin-bottom:12px;">Total Token: 0</p>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Modul</th>
+              <th>Model</th>
+              <th>Token</th>
+              <th>Masked</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody">
+            <tr><td colspan="5" class="text-center">Memuat log penggunaan AI...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="js/setting.js"></script>
+</body>
+</html>

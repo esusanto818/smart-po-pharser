@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart PO & Stock Checker - Step 2 AI Integrator</title>
+  <link rel="stylesheet" href="css/responsive-theme.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/alloc-modal.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-titles">
+          <h1>Smart PO &amp; Stock Checker (PostgreSQL Grounding)</h1>
+          <p>Ekstraksi pesanan otomatis yang terhubung langsung dengan Master Material &amp; Stok Gudang</p>
+        </div>
+        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Navigasi Modul">
+      <a href="index.html" class="active">1. Smart PO &amp; Stock</a>
+      <a href="grn.html">2. Penerimaan Barang (GRN)</a>
+      <a href="issue.html">3. Pengeluaran Proyek (Issue)</a>
+      <a href="finance.html">4. Finance</a>
+      <a href="setting.html">5. Pengaturan</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Input Permintaan Material</h2>
+      <label class="field-label" for="rawText">Deskripsi Kebutuhan Proyek / Daftar Material:</label>
+      <textarea id="rawText" placeholder="Contoh: Proyek Gedung A butuh 50 sak Semen Gresik 40kg dan 20 batang Besi Beton 10mm kirim besok..."></textarea>
+      <div class="btn-group">
+        <button type="button" id="btnExtract" class="btn btn-primary">Cek Stok &amp; Ekstrak</button>
+        <button type="button" id="btnClear" class="btn btn-secondary">Bersihkan</button>
+      </div>
+      <div id="statusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Hasil Validasi Database PostgreSQL</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><span class="meta-label">Nama Proyek</span><span class="meta-value" id="outProyek">-</span></div>
+        <div class="meta-item"><span class="meta-label">Tanggal Kirim</span><span class="meta-value" id="outTanggal">-</span></div>
+        <div class="meta-item"><span class="meta-label">Vendor</span><span class="meta-value" id="outVendor">-</span></div>
+        <div class="meta-item"><span class="meta-label">Total Estimasi Harga</span><span class="meta-value" id="outTotalHarga">Rp 0</span></div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Material</th>
+              <th>Diminta</th>
+              <th>Stok</th>
+              <th>Harga</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTableBody">
+            <tr><td colspan="6" class="text-center">Belum ada data divalidasi</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ai-eval-box" id="advisorBox">
+        <strong>Analisis Agen Manajer (<span id="riskLevel">-</span>)</strong>
+        <p id="advisorText">-</p>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="btnAllocate" class="btn btn-success">Setujui &amp; Alokasi Stok</button>
+        <button type="button" id="btnReleasePO" class="btn btn-primary">Release PO (Beli Vendor)</button>
+      </div>
+
+      <h3>Raw JSON Output</h3>
+      <pre class="json-output" id="rawJsonOutput">{}</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Live Monitor Stok Gudang &amp; Purchase Order</h2>
+      <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
+        <button type="button" id="btnRefreshMonitor" class="btn btn-secondary">Refresh Monitor</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><h3 style="margin:0;">Master Material &amp; Stok Gudang</h3><div style="display:flex;gap:8px;align-items:center;"><span style="font-size:12px;color:#94a3b8;">💡 Klik 2x baris untuk detail alokasi</span><a href="php/export_stock_csv.php" style="font-size:12px;background:#0284c7;color:#fff;text-decoration:none;padding:4px 10px;border-radius:999px;font-weight:600;">⬇ CSV</a></div></div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Material</th>
+              <th>Stok Fisik</th>
+              <th>Alokasi</th>
+              <th>Stok Free</th>
+            </tr>
+          </thead>
+          <tbody id="monitorInventoryBody">
+            <tr><td colspan="5" class="text-center">Memuat data stok...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Riwayat Alokasi Stok Gudang</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No. Alokasi &amp; Tgl</th>
+              <th>Proyek Tujuan</th>
+              <th>Material Dialokasikan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="monitorAllocationBody">
+            <tr><td colspan="4" class="text-center">Memuat riwayat alokasi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Riwayat Purchase Order (PO)</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No. PO &amp; Tgl</th>
+              <th>Proyek &amp; Vendor</th>
+              <th>Item Material</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="monitorPoBody">
+            <tr><td colspan="4" class="text-center">Memuat riwayat PO...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="js/app.js?v=20261205_2"></script>
+  <script src="js/alloc_modal.js"></script>
+</body>
+</html>

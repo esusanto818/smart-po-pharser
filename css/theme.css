@@ -1,0 +1,114 @@
+/* ============================================================
+   theme.css — Mekanisme pergantian tema Dark / Light
+   Dipakai bersama oleh seluruh halaman:
+   index.html, grn.html, issue.html, finance.html, setting.html
+
+   Cara kerja:
+   - Tema default = DARK. Seluruh variabel gelap didefinisikan
+     pada :root di responsive-theme.css, sehingga halaman tidak
+     pernah tampil putih saat pertama dibuka.
+   - Pilihan pengguna disimpan di localStorage (key: smartpo-theme)
+     oleh js/theme.js sebagai data-theme="dark" | "light" pada
+     elemen <html>. Selector di bawah ini meng-override :root.
+   - TIDAK ada lagi @media (prefers-color-scheme) — preferensi
+     sistem tidak akan mengganggu pilihan eksplisit pengguna.
+   ============================================================ */
+
+/* ---------- Palet Tema Terang (Light) ----------
+   Palet lembut (soft neutral), menghindari putih murni #ffffff
+   yang menyilaukan. Kontras teks tetap jelas:
+   --text-primary #1e293b di atas permukaan terang. */
+html[data-theme="light"] {
+  --bg-page: #e8ecf2;
+  --bg-surface: #f7f8fa;
+  --bg-surface-alt: #eef1f6;
+  --border-color: #cbd5e1;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --accent-primary: #2563eb;
+  --accent-hover: #1d4ed8;
+  --success: #15803d;
+  --success-hover: #166534;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+}
+
+html[data-theme="light"] .card h3 { color: #1e293b; }
+html[data-theme="light"] label.field-label { color: #334155; }
+html[data-theme="light"] th { color: #334155; }
+html[data-theme="light"] .ai-eval-box p { color: #334155; }
+html[data-theme="light"] tbody tr:nth-child(even) { background-color: rgba(226, 232, 240, 0.5); }
+html[data-theme="light"] tbody tr:hover { background-color: rgba(37, 99, 235, 0.08); }
+html[data-theme="light"] .badge-requester  { background: #e2e8f0; color: #475569; }
+html[data-theme="light"] .badge-supervisor { background: #dbeafe; color: #1d4ed8; }
+html[data-theme="light"] .badge-direktur   { background: #fef3c7; color: #92400e; }
+html[data-theme="light"] .badge-aktif      { background: #dcfce7; color: #166534; }
+html[data-theme="light"] .badge-nonaktif   { background: #fee2e2; color: #991b1b; }
+html[data-theme="light"] .btn-secondary { background: #64748b; color: #ffffff; }
+html[data-theme="light"] .btn-secondary:hover { background: #475569; }
+
+/* Overlay modal sedikit lebih terang saat tema light */
+html[data-theme="light"] .alloc-modal { background: rgba(15, 23, 42, 0.45); }
+
+/* ---------- Layout Header + Tombol Toggle ---------- */
+header.app-header .header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+header.app-header .header-titles {
+  min-width: 0;
+}
+
+/* Tombol toggle tema — bentuk & gaya seragam di semua halaman */
+.theme-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.theme-toggle-label {
+  white-space: nowrap;
+}
+
+/* Pastikan tombol tetap rapi di layar kecil */
+@media (max-width: 768px) {
+  header.app-header .header-top {
+    align-items: center;
+  }
+  .theme-toggle {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}

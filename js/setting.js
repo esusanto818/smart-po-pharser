@@ -1,0 +1,206 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const formContainer = document.getElementById('settingsFormContainer');
+    const maskTableBody = document.getElementById('maskTableBody');
+    const logsTableBody = document.getElementById('logsTableBody');
+    const totalTokensSummary = document.getElementById('totalTokensSummary');
+    const statusBox = document.getElementById('statusBox');
+    const waStatusBox = document.getElementById('waStatusBox');
+    const waUsersTableBody = document.getElementById('waUsersTableBody');
+    const waRulesTableBody = document.getElementById('waRulesTableBody');
+
+    function showStatus(msg, type = 'info') {
+        statusBox.textContent = msg;
+        statusBox.className = `status-box ${type}`;
+    }
+
+    function showWaStatus(msg, type = 'info') {
+        if (!waStatusBox) return;
+        waStatusBox.textContent = msg;
+        waStatusBox.className = `status-box ${type}`;
+    }
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const rupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    /* ---------- WA Users & Approval Rules (dinamis, zero hardcode) ---------- */
+    async function apiWa(action, payload) {
+        const isGet = payload === undefined;
+        const res = await fetch('php/wa_approval_setting.php?action=' + action, isGet
+            ? undefined
+            : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        return res.json();
+    }
+
+    async function loadWaUsers() {
+        const data = await apiWa('load_users');
+        if (data.status !== 'success') { waUsersTableBody.innerHTML = '<tr><td colspan="5" class="text-center">Gagal memuat user.</td></tr>'; return; }
+        waUsersTableBody.innerHTML = data.users.map(u => `
+            <tr>
+                <td><code>${esc(u.phone_number)}</code></td>
+                <td>${esc(u.full_name)}</td>
+                <td><span class="badge-role badge-${esc(u.role.toLowerCase())}">${esc(u.role)}</span></td>
+                <td>${u.is_active ? '<span class="badge-status badge-aktif">Aktif</span>' : '<span class="badge-status badge-nonaktif">Nonaktif</span>'}</td>
+                <td>
+                    <button type="button" class="btn btn-secondary btn-sm" data-edit-user="${esc(u.phone_number)}">Ubah</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-user="${esc(u.phone_number)}">Hapus</button>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="5" class="text-center">Belum ada user.</td></tr>';
+
+        waUsersTableBody.querySelectorAll('[data-edit-user]').forEach(btn => btn.addEventListener('click', () => {
+            const u = data.users.find(x => x.phone_number === btn.dataset.editUser);
+            if (!u) return;
+            document.getElementById('waPhone').value = u.phone_number;
+            document.getElementById('waName').value = u.full_name;
+            document.getElementById('waRole').value = u.role;
+            document.getElementById('waActive').value = u.is_active ? '1' : '0';
+        }));
+        waUsersTableBody.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', async () => {
+            if (!confirm('Hapus user ' + btn.dataset.delUser + '?')) return;
+            const r = await apiWa('delete_user', { phone_number: btn.dataset.delUser });
+            showWaStatus(r.message, r.status === 'success' ? 'info' : 'error');
+            loadWaUsers();
+        }));
+    }
+
+    async function loadWaRules() {
+        const data = await apiWa('load_rules');
+        if (data.status !== 'success') { waRulesTableBody.innerHTML = '<tr><td colspan="8" class="text-center">Gagal memuat aturan.</td></tr>'; return; }
+        waRulesTableBody.innerHTML = data.rules.map(r => `
+            <tr>
+                <td><strong>${esc(r.request_type)}</strong></td>
+                <td>${esc(r.description)}</td>
+                <td>${r.approval_levels === 2 ? '2-Level' : '1x Approval'}</td>
+                <td class="text-right">${rupiah(r.min_amount_for_l2)}</td>
+                <td>${esc(r.level1_role)}</td>
+                <td>${esc(r.level2_role || '-')}</td>
+                <td>${r.is_active ? '<span class="badge-status badge-aktif">Aktif</span>' : '<span class="badge-status badge-nonaktif">Nonaktif</span>'}</td>
+                <td><button type="button" class="btn btn-secondary btn-sm" data-edit-rule="${esc(r.request_type)}">Ubah</button></td>
+            </tr>
+        `).join('') || '<tr><td colspan="8" class="text-center">Belum ada aturan.</td></tr>';
+
+        waRulesTableBody.querySelectorAll('[data-edit-rule]').forEach(btn => btn.addEventListener('click', () => {
+            const r = data.rules.find(x => x.request_type === btn.dataset.editRule);
+            if (!r) return;
+            document.getElementById('ruleType').value = r.request_type;
+            document.getElementById('ruleDesc').value = r.description || '';
+            document.getElementById('ruleLevels').value = String(r.approval_levels);
+            document.getElementById('ruleMinAmount').value = r.min_amount_for_l2;
+            document.getElementById('ruleL1Role').value = r.level1_role;
+            document.getElementById('ruleL2Role').value = r.level2_role || 'DIREKTUR';
+            document.getElementById('ruleActive').value = r.is_active ? '1' : '0';
+        }));
+    }
+
+    document.getElementById('btnSaveWaUser').addEventListener('click', async () => {
+        const r = await apiWa('save_user', {
+            phone_number: document.getElementById('waPhone').value,
+            full_name: document.getElementById('waName').value,
+            role: document.getElementById('waRole').value,
+            is_active: document.getElementById('waActive').value === '1'
+        });
+        showWaStatus(r.message + (r.phone_number ? ' (ternormalisasi: ' + r.phone_number + ')' : ''), r.status === 'success' ? 'info' : 'error');
+        if (r.status === 'success') { document.getElementById('btnResetWaUser').click(); loadWaUsers(); }
+    });
+    document.getElementById('btnResetWaUser').addEventListener('click', () => {
+        document.getElementById('waPhone').value = '';
+        document.getElementById('waName').value = '';
+        document.getElementById('waRole').value = 'REQUESTER';
+        document.getElementById('waActive').value = '1';
+    });
+
+    document.getElementById('btnSaveRule').addEventListener('click', async () => {
+        const r = await apiWa('save_rule', {
+            request_type: document.getElementById('ruleType').value,
+            description: document.getElementById('ruleDesc').value,
+            approval_levels: parseInt(document.getElementById('ruleLevels').value, 10),
+            min_amount_for_l2: parseFloat(document.getElementById('ruleMinAmount').value || '0'),
+            level1_role: document.getElementById('ruleL1Role').value,
+            level2_role: document.getElementById('ruleL2Role').value,
+            is_active: document.getElementById('ruleActive').value === '1'
+        });
+        showWaStatus(r.message, r.status === 'success' ? 'info' : 'error');
+        if (r.status === 'success') loadWaRules();
+    });
+    document.getElementById('btnResetRule').addEventListener('click', () => {
+        document.getElementById('ruleType').value = '';
+        document.getElementById('ruleDesc').value = '';
+        document.getElementById('ruleLevels').value = '1';
+        document.getElementById('ruleMinAmount').value = '0';
+        document.getElementById('ruleL1Role').value = 'SUPERVISOR';
+        document.getElementById('ruleL2Role').value = 'DIREKTUR';
+        document.getElementById('ruleActive').value = '1';
+    });
+
+    loadWaUsers();
+    loadWaRules();
+
+    async function loadAllData() {
+        const res = await fetch('php/setting.api.php?action=load');
+        const data = await res.json();
+        if (data.status !== 'success') return;
+
+        formContainer.innerHTML = '';
+        data.settings.forEach(s => {
+            const isLong = s.setting_key.includes('instruction');
+            const inputHtml = isLong
+                ? `<textarea data-key="${s.setting_key}" rows="3" style="margin-bottom:10px;">${s.setting_value}</textarea>`
+                : `<input type="text" data-key="${s.setting_key}" value="${s.setting_value}" style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:6px;">`;
+
+            formContainer.innerHTML += `
+                <div style="margin-bottom:6px;">
+                    <label style="font-size:0.85rem; font-weight:600; display:block;">${s.description} (<code>${s.setting_key}</code>)</label>
+                    ${inputHtml}
+                </div>
+            `;
+        });
+
+        maskTableBody.innerHTML = data.masks.map(m => `
+            <tr><td>${m.real_text}</td><td><code>${m.masked_token}</code></td></tr>
+        `).join('');
+
+        totalTokensSummary.textContent = Number(data.summary.total_tokens).toLocaleString('id-ID');
+        logsTableBody.innerHTML = data.logs.map(l => `
+            <tr>
+                <td><small>${l.waktu}</small></td>
+                <td>${l.modul}</td>
+                <td><small>${l.model_used}</small></td>
+                <td><strong>${l.total_tokens}</strong></td>
+                <td>${l.is_masked ? 'Ya' : 'Tidak'}</td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('btnSaveSettings').addEventListener('click', async () => {
+        const inputs = formContainer.querySelectorAll('[data-key]');
+        const settingsObj = {};
+        inputs.forEach(el => settingsObj[el.dataset.key] = el.value);
+
+        const res = await fetch('php/setting.api.php?action=save_settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ settings: settingsObj })
+        });
+        const result = await res.json();
+        showStatus(result.message, 'info');
+    });
+
+    document.getElementById('btnAddMask').addEventListener('click', async () => {
+        const realText = document.getElementById('newRealText').value.trim();
+        const maskedToken = document.getElementById('newMaskedToken').value.trim();
+        if (!realText || !maskedToken) return;
+
+        const res = await fetch('php/setting.api.php?action=add_mask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ real_text: realText, masked_token: maskedToken })
+        });
+        const result = await res.json();
+        document.getElementById('newRealText').value = '';
+        document.getElementById('newMaskedToken').value = '';
+        showStatus(result.message, 'info');
+        loadAllData();
+    });
+
+    loadAllData();
+});

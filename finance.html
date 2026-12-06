@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modul Finance (Pembayaran PO) - Step 6 AI Integrator</title>
+  <link rel="stylesheet" href="css/responsive-theme.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/finance.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-titles">
+          <h1>Modul Finance — Pembayaran PO &amp; Kas Keluar</h1>
+          <p>Pencatatan pembayaran vendor per Purchase Order dengan antrean approval WhatsApp dinamis (mengikuti matriks <code>wa_approval_rules</code> tipe FINANCE)</p>
+        </div>
+        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Navigasi Modul">
+      <a href="index.html">1. Smart PO &amp; Stock</a>
+      <a href="grn.html">2. Penerimaan Barang (GRN)</a>
+      <a href="issue.html">3. Pengeluaran Proyek (Issue)</a>
+      <a href="finance.html" class="active">4. Finance</a>
+      <a href="setting.html">5. Pengaturan</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Ringkasan Kas</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><span class="meta-label">Total Pembayaran</span><span class="meta-value" id="sumTotal">Rp 0</span></div>
+        <div class="meta-item"><span class="meta-label">Jumlah Transaksi</span><span class="meta-value" id="sumCount">0</span></div>
+        <div class="meta-item"><span class="meta-label">Pembayaran Hari Ini</span><span class="meta-value" id="sumToday">Rp 0</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Catat Pembayaran Baru</h2>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="finPoSelect">Pilih Purchase Order:</label>
+          <select id="finPoSelect"><option value="">-- Memuat PO... --</option></select>
+        </div>
+        <div>
+          <label class="field-label" for="finJumlah">Jumlah Bayar (Rp):</label>
+          <input type="number" id="finJumlah" min="0" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label class="field-label" for="finMetode">Metode:</label>
+          <select id="finMetode">
+            <option value="TRANSFER">Transfer Bank</option>
+            <option value="CASH">Cash</option>
+            <option value="GIRO">Giro/Cek</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="finCatatan">Catatan:</label>
+          <input type="text" id="finCatatan" placeholder="Opsional: no. referensi bank, dll.">
+        </div>
+      </div>
+      <div class="btn-group">
+        <button type="button" id="btnCatatBayar" class="btn btn-success">Catat Pembayaran &amp; Ajukan Approval WA</button>
+        <button type="button" id="btnRefreshFin" class="btn btn-secondary">Refresh Data</button>
+      </div>
+      <div id="finStatusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Daftar PO (Sisa Tagihan)</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No. PO &amp; Tgl</th>
+              <th>Proyek &amp; Vendor</th>
+              <th>Total PO</th>
+              <th>Sudah Bayar</th>
+              <th>Sisa</th>
+              <th>Status Barang</th>
+              <th>Status Bayar</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="finPoBody">
+            <tr><td colspan="8" class="text-center">Memuat PO...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Riwayat Pembayaran</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No. Bayar &amp; Tgl</th>
+              <th>PO &amp; Vendor</th>
+              <th>Jumlah</th>
+              <th>Metode</th>
+              <th>Kode Draf WA</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="finHistoryBody">
+            <tr><td colspan="6" class="text-center">Memuat riwayat pembayaran...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="js/finance.js"></script>
+</body>
+</html>

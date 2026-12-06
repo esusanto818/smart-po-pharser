@@ -1,0 +1,9 @@
+*.bak*
+*.zip
+*.tar.gz
+*.diff
+uploads/
+*.log
+.claude/settings.local.json
+php/db.php
+.env

@@ -1,0 +1,217 @@
+/* ============================================================
+   alloc-modal.css — Modal Detail Alokasi Material (shared module)
+   Dipakai bersama oleh grn.html, index.html, dan issue.html.
+   Seluruh warna mengikuti palet tema gelap responsive-theme.css
+   (variabel CSS) agar seragam di semua halaman.
+   ============================================================ */
+
+/* Overlay modal */
+.alloc-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.alloc-modal.open {
+  display: flex;
+}
+
+/* Dialog */
+.alloc-modal-dialog {
+  background: var(--bg-page, #0f172a);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  color: var(--text-primary);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+}
+
+/* Header modal */
+.alloc-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--bg-surface);
+  gap: 10px;
+}
+.alloc-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.alloc-modal-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.alloc-modal-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Tombol ekspor CSV — gaya sama dengan tombol "⬇ CSV" di grn.html */
+.alloc-btn-csv {
+  background: #0284c7;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.alloc-btn-csv:hover { background: #0369a1; }
+
+/* Tombol tutup — mengikuti .btn-secondary tema */
+.alloc-btn-close {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.alloc-btn-close:hover { background: #475569; }
+
+/* Body modal */
+.alloc-modal-body {
+  padding: 18px 20px;
+}
+
+/* Ringkasan 3 kartu stok */
+.alloc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.alloc-stat-card {
+  background: var(--bg-surface);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+.alloc-stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.alloc-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+.alloc-stat-value .satuan {
+  font-size: 12px;
+  font-weight: 400;
+}
+.alloc-stat-value.is-alloc { color: #fb923c; }
+.alloc-stat-value.is-free { color: #34d399; }
+
+/* Judul section di dalam modal */
+.alloc-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+/* Tabel rincian alokasi */
+.alloc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--bg-surface);
+  border-radius: 8px;
+}
+.alloc-table-wrap table {
+  min-width: 0;
+  font-size: 13px;
+}
+.alloc-table-wrap thead tr {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: left;
+}
+.alloc-table-wrap th { padding: 8px; }
+.alloc-th-qty { text-align: right; }
+.alloc-table-wrap td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--bg-surface);
+}
+.alloc-cell-kode {
+  font-family: monospace;
+  color: #38bdf8;
+}
+.alloc-cell-proyek {
+  font-weight: 600;
+  color: #f1f5f9;
+}
+.alloc-cell-qty {
+  text-align: right;
+  color: #fb923c;
+  font-weight: 700;
+}
+.alloc-cell-date {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.alloc-cell-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* Referensi kuota RAB proyek */
+.alloc-rab-block { margin-top: 16px; }
+.alloc-rab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.alloc-rab-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* State loading & error */
+.alloc-loading {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+.alloc-error {
+  padding: 16px;
+  color: #f87171;
+}
+
+/* Baris tabel stok yang bisa di-dblclick */
+tr.alloc-row-clickable {
+  cursor: pointer;
+}
+
+/* Responsif: kartu ringkasan menumpuk di layar sempit */
+@media (max-width: 768px) {
+  .alloc-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .alloc-modal-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

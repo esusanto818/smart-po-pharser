@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart GRN & 3-Way Matching - Step 5 AI Integrator</title>
+  <link rel="stylesheet" href="css/responsive-theme.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/alloc-modal.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-titles">
+          <h1>Smart GRN &amp; 3-Way Matching (Penerimaan Gudang)</h1>
+          <p>Validasi Surat Jalan fisik terhadap Purchase Order RELEASED &amp; pembaruan otomatis Stok Gudang</p>
+        </div>
+        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Navigasi Modul">
+      <a href="index.html">1. Smart PO &amp; Stock</a>
+      <a href="grn.html" class="active">2. Penerimaan Barang (GRN)</a>
+      <a href="issue.html">3. Pengeluaran Proyek (Issue)</a>
+      <a href="finance.html">4. Finance</a>
+      <a href="setting.html">5. Pengaturan</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Input Surat Jalan / Penerimaan Fisik</h2>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="selectPo">Pilih Purchase Order (Status RELEASED / PARTIAL):</label>
+          <select id="selectPo">
+            <option value="">-- Memuat daftar PO aktif... --</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="sjImageInput">Unggah Foto Surat Jalan Fisik (Opsional - JPG/PNG):</label>
+          <input type="file" id="sjImageInput" accept="image/jpeg,image/png">
+          <div class="preview-box">
+            <img id="sjImagePreview" src="" alt="Pratinjau Surat Jalan">
+          </div>
+        </div>
+      </div>
+
+      <label class="field-label" for="rawSjText">Teks Surat Jalan / Laporan Gudang:</label>
+      <textarea id="rawSjText" placeholder="Masukkan nomor surat jalan, nama material, dan kuantitas yang diterima di gudang..."></textarea>
+
+      <div class="btn-group">
+        <button type="button" id="btnAuditGrn" class="btn btn-primary">Audit Surat Jalan (AI 3-Way Match)</button>
+        <button type="button" id="btnClearGrn" class="btn btn-secondary">Bersihkan</button>
+      </div>
+      <div id="grnStatusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Hasil Audit 3-Way Matching (PO vs Surat Jalan)</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><span class="meta-label">No. Purchase Order</span><span class="meta-value" id="outGrnNoPo">-</span></div>
+        <div class="meta-item"><span class="meta-label">No. Surat Jalan</span><span class="meta-value" id="outNoSj">-</span></div>
+        <div class="meta-item"><span class="meta-label">Proyek &amp; Vendor</span><span class="meta-value" id="outGrnProyekVendor">-</span></div>
+        <div class="meta-item"><span class="meta-label">Tanggal Terima</span><span class="meta-value" id="outTglTerima">-</span></div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Material</th>
+              <th>Qty PO</th>
+              <th>Diterima</th>
+              <th>Selisih</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="grnItemsBody">
+            <tr><td colspan="6" class="text-center">Belum ada data Surat Jalan diaudit</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ai-eval-box" id="grnAdvisorBox">
+        <strong id="grnMatchBadge">Evaluasi Agen Penerimaan (-)</strong>
+        <p id="grnAdvisorText">-</p>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="btnConfirmGrn" class="btn btn-success">Konfirmasi Terima Barang &amp; Tambah Stok Gudang</button>
+      </div>
+
+      <h3>Raw JSON Output (3-Way Match)</h3>
+      <pre class="json-output" id="grnRawJson">{}</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Live Monitor Penerimaan Barang (GRN) &amp; Stok Gudang</h2>
+      <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
+        <button type="button" id="btnRefreshGrnMonitor" class="btn btn-secondary">Refresh Data</button>
+      </div>
+
+      <h3>Sisa Kekurangan Qty Purchase Order (Outstanding PO)</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No. PO &amp; Proyek</th>
+              <th>Material</th>
+              <th>Qty PO</th>
+              <th>Sudah Terima</th>
+              <th>Sisa Kurang</th>
+            </tr>
+          </thead>
+          <tbody id="monitorGrnOutstandingBody">
+            <tr><td colspan="5" class="text-center">Memuat sisa kekurangan PO...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Riwayat Goods Receipt (GRN)</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No. GRN &amp; Tgl</th>
+              <th>Ref PO &amp; SJ</th>
+              <th>Item Diterima</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="monitorGrnHistoryBody">
+            <tr><td colspan="4" class="text-center">Memuat riwayat GRN...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">Master Material &amp; Stok Gudang</h3>
+        <span style="font-size:12px;color:#94a3b8;background:rgba(148,163,184,0.12);padding:4px 10px;border-radius:999px;">💡 Klik 2x baris untuk detail alokasi</span> <a href="php/export_stock_csv.php" style="font-size:12px;background:#0284c7;color:#fff;text-decoration:none;padding:4px 10px;border-radius:999px;font-weight:600;">⬇ Ekspor CSV Stok</a>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Material</th>
+              <th>Stok Fisik</th>
+              <th>Alokasi</th>
+              <th>Stok Free</th>
+            </tr>
+          </thead>
+          <tbody id="monitorGrnStockBody">
+            <tr><td colspan="5" class="text-center">Memuat data stok...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="js/grn.js"></script>
+  <script src="js/alloc_modal.js"></script>
+</body>
+</html>
