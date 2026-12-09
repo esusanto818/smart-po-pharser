@@ -9,11 +9,11 @@
     "php/get_sidebar_badges.php"
   ],
   "db_tables": [
-    "master_material (read: low_stock badge)",
-    "purchase_orders (read: po_waiting_grn badge)",
-    "goods_receipts (read: pending_putaway badge)",
-    "purchase_orders (read: unpaid_invoices badge)",
-    "wa_pending_approvals (read: pending_approvals badge)"
+    "master_material",
+    "purchase_orders",
+    "goods_receipts",
+    "wa_pending_approvals",
+    "finance_payments"
   ],
   "db_migrations": [],
   "depends_on": [
@@ -42,5 +42,12 @@
     ".nav-submenu"
   ],
   "coupling": "high",
-  "extract_notes": "Requires separate API endpoint for badge counting. Frontend is stateless. Badge sources are simple COUNT queries on existing tables."
+  "extract_notes": "Requires separate API endpoint for badge counting. Frontend is stateless. Badge sources are simple COUNT queries on existing tables. Badge unpaid_invoices join purchase_orders dan finance_payments via po_id; bungkus try/catch atau flag modul bila finance tidak ikut dipasang.",
+  "db_access": {
+    "master_material": "read: low_stock badge",
+    "purchase_orders": "read: po_waiting_grn badge; read: unpaid_invoices badge",
+    "goods_receipts": "read: pending_putaway badge",
+    "wa_pending_approvals": "read: pending_approvals badge",
+    "finance_payments": "read: SUM(jumlah) per po_id (badge unpaid_invoices, php/get_sidebar_badges.php:70)"
+  }
 }

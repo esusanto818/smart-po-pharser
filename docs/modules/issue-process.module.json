@@ -10,16 +10,13 @@
     "php/db.php"
   ],
   "db_tables": [
-    "stock_allocations (read: qty per project)",
-    "material_issues (write: no_issue, nama_proyek, penerima_lapangan, tanggal_keluar)",
-    "material_issue_items (write: issue_id, kode_barang, qty_keluar)",
-    "master_material (read/write: stok_gudang, stok_allocated)",
-    "ai_usage_logs (write: token logging)"
+    "stock_allocations",
+    "material_issues",
+    "material_issue_items",
+    "master_material",
+    "ai_usage_logs"
   ],
-  "db_migrations": [
-    "CREATE TABLE IF NOT EXISTS material_issues",
-    "CREATE TABLE IF NOT EXISTS material_issue_items"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
@@ -66,5 +63,12 @@
     }
   },
   "coupling": "high",
-  "extract_notes": "Uses stock_allocations from smart-po-stock module. Supports 'kirim sisa' keyword to automatically use all remaining allocation. Issue number format: ISS-YYYYMMDD-XXXX. Guards prevent issuing more than allocated or available stock. Two-step process: audit (AI) → confirm (debit stock & create issue doc)."
+  "extract_notes": "Uses stock_allocations from smart-po-stock module. Supports 'kirim sisa' keyword to automatically use all remaining allocation. Issue number format: ISS-YYYYMMDD-XXXX. Guards prevent issuing more than allocated or available stock. Two-step process: audit (AI) → confirm (debit stock & create issue doc).",
+  "db_access": {
+    "stock_allocations": "read: qty per project",
+    "material_issues": "write: no_issue, nama_proyek, penerima_lapangan, tanggal_keluar",
+    "material_issue_items": "write: issue_id, kode_barang, qty_keluar",
+    "master_material": "read/write: stok_gudang, stok_allocated",
+    "ai_usage_logs": "write: token logging"
+  }
 }

@@ -17,25 +17,21 @@
     "php/privacy.guard.php"
   ],
   "db_tables": [
-    "master_material (read/write: stok_gudang, stok_allocated)",
-    "purchase_orders (write: no_po, nama_proyek, nama_vendor, status, total_nilai)",
-    "purchase_order_items (write: kode_barang, qty, harga_satuan, subtotal)",
-    "stock_allocations (write: no_alokasi, nama_proyek, kode_barang, qty, satuan)",
-    "rab_proyek (read: nama_proyek, kode_barang, qty_anggaran, qty_terpakai)",
-    "ai_usage_logs (write: token logging)",
-    "ai_error_logs (write: error logging)",
-    "ai_settings (read: model config)"
+    "master_material",
+    "purchase_orders",
+    "purchase_order_items",
+    "stock_allocations",
+    "rab_proyek",
+    "ai_usage_logs",
+    "ai_error_logs",
+    "ai_settings"
   ],
-  "db_migrations": [
-    "ALTER TABLE master_material ADD COLUMN IF NOT EXISTS stok_allocated NUMERIC DEFAULT 0",
-    "CREATE TABLE IF NOT EXISTS stock_allocations"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
     "shared-ai-client",
-    "shared-auth",
-    "shared-ai-client"
+    "shared-auth"
   ],
   "needs_config": [
     "AI model configuration in ai_settings table",
@@ -87,5 +83,15 @@
     }
   },
   "coupling": "high",
-  "extract_notes": "Most complex module due to AI integration. Two buttons: Setujui & Alokasi Stok (ALLOCATE_STOCK) or Release PO (RELEASE_PO). Requires data masking table for privacy. Project name is mandatory - locked if not provided."
+  "extract_notes": "Most complex module due to AI integration. Two buttons: Setujui & Alokasi Stok (ALLOCATE_STOCK) or Release PO (RELEASE_PO). Requires data masking table for privacy. Project name is mandatory - locked if not provided.",
+  "db_access": {
+    "master_material": "read/write: stok_gudang, stok_allocated",
+    "purchase_orders": "write: no_po, nama_proyek, nama_vendor, status, total_nilai",
+    "purchase_order_items": "write: kode_barang, qty, harga_satuan, subtotal",
+    "stock_allocations": "write: no_alokasi, nama_proyek, kode_barang, qty, satuan",
+    "rab_proyek": "read: nama_proyek, kode_barang, qty_anggaran, qty_terpakai",
+    "ai_usage_logs": "write: token logging",
+    "ai_error_logs": "write: error logging",
+    "ai_settings": "read: model config"
+  }
 }

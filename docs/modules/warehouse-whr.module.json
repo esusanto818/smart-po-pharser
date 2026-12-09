@@ -10,25 +10,20 @@
     "php/warehouse.api.php"
   ],
   "db_tables": [
-    "master_warehouses (read/write: kode_gudang, nama_gudang, lokasi, pic_gudang, is_active)",
-    "goods_receipts (read/write: putaway_status)",
-    "goods_receipt_items (read: qty_diterima)",
-    "warehouse_receipts (write: no_wh_receive, grn_id, warehouse_id, penerima, catatan)",
-    "warehouse_receipt_items (write: wh_receipt_id, kode_barang, qty_diterima_wh)",
-    "warehouse_stocks (read/write: stok_fisik, stok_allocated)",
-    "warehouse_transfers (write: no_transfer, from_warehouse_id, to_warehouse_id, status)",
-    "warehouse_transfer_items (write: transfer_id, kode_barang, qty_transfer)",
-    "material_issues (read: issue history)",
-    "master_material (read: nama_barang, satuan)"
+    "master_warehouses",
+    "goods_receipts",
+    "goods_receipt_items",
+    "warehouse_receipts",
+    "warehouse_receipt_items",
+    "warehouse_stocks",
+    "warehouse_transfers",
+    "warehouse_transfer_items",
+    "material_issues",
+    "master_material"
   ],
   "db_migrations": [
-    "ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS putaway_status VARCHAR(20) DEFAULT 'PENDING_WH'",
-    "CREATE TABLE IF NOT EXISTS warehouse_receipts",
-    "CREATE TABLE IF NOT EXISTS warehouse_receipt_items",
-    "CREATE TABLE IF NOT EXISTS warehouse_stocks",
-    "CREATE TABLE IF NOT EXISTS warehouse_transfers",
-    "CREATE TABLE IF NOT EXISTS warehouse_transfer_items",
-    "CREATE TABLE IF NOT EXISTS master_warehouses"
+    "sql/migration_warehouse_whr.sql",
+    "sql/migration_warehouse_transfer.sql"
   ],
   "depends_on": [
     "shared-sidebar",
@@ -62,5 +57,17 @@
   ],
   "badge_source": "pending_putaway = COUNT(goods_receipts) WHERE putaway_status='PENDING_WH'",
   "coupling": "high",
-  "extract_notes": "Uses transaction-based operations (all-or-nothing). Putaway creates WHR document number format: WHR-<no_grn>[-suffix]. Transfer uses format: TRF-YYYYMMDD-####. Anti-duplicate check prevents same GRN from having multiple WHR documents. Badge integration via shared get_sidebar_badges.php."
+  "extract_notes": "Uses transaction-based operations (all-or-nothing). Putaway creates WHR document number format: WHR-<no_grn>[-suffix]. Transfer uses format: TRF-YYYYMMDD-####. Anti-duplicate check prevents same GRN from having multiple WHR documents. Badge integration via shared get_sidebar_badges.php.",
+  "db_access": {
+    "master_warehouses": "read/write: kode_gudang, nama_gudang, lokasi, pic_gudang, is_active",
+    "goods_receipts": "read/write: putaway_status",
+    "goods_receipt_items": "read: qty_diterima",
+    "warehouse_receipts": "write: no_wh_receive, grn_id, warehouse_id, penerima, catatan",
+    "warehouse_receipt_items": "write: wh_receipt_id, kode_barang, qty_diterima_wh",
+    "warehouse_stocks": "read/write: stok_fisik, stok_allocated",
+    "warehouse_transfers": "write: no_transfer, from_warehouse_id, to_warehouse_id, status",
+    "warehouse_transfer_items": "write: transfer_id, kode_barang, qty_transfer",
+    "material_issues": "read: issue history",
+    "master_material": "read: nama_barang, satuan"
+  }
 }

@@ -8,16 +8,12 @@
     "php/config.php"
   ],
   "db_tables": [
-    "ai_settings (read: api_url, api_key, model configs)",
-    "ai_usage_logs (write: token usage)",
-    "ai_error_logs (write: error logs)",
-    "ai_masking_rules (read: privacy guard)"
+    "ai_settings",
+    "ai_usage_logs",
+    "ai_error_logs",
+    "ai_masking_rules"
   ],
-  "db_migrations": [
-    "INSERT INTO ai_settings",
-    "CREATE TABLE ai_usage_logs IF NOT EXISTS",
-    "CREATE TABLE ai_error_logs IF NOT EXISTS"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-auth"
   ],
@@ -41,5 +37,11 @@
     "output_schema": "JSON object with configurable schema per module"
   },
   "coupling": "high",
-  "extract_notes": "Critical dependency for all AI-enabled modules. Must maintain AI settings table schema and API endpoint compatibility. Fallback chain must be preserved."
+  "extract_notes": "Critical dependency for all AI-enabled modules. Must maintain AI settings table schema and API endpoint compatibility. Fallback chain must be preserved.",
+  "db_access": {
+    "ai_settings": "read: api_url, api_key, model configs",
+    "ai_usage_logs": "write: token usage",
+    "ai_error_logs": "write: error logs",
+    "ai_masking_rules": "read: privacy guard"
+  }
 }

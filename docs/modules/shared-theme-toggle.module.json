@@ -23,5 +23,6 @@
     ".theme-toggle"
   ],
   "coupling": "high",
-  "extract_notes": "Pure frontend module. No backend dependencies. Self-contained with CSS variables and JS toggle logic."
+  "extract_notes": "Pure frontend module. No backend dependencies. Self-contained with CSS variables and JS toggle logic.",
+  "db_access": {}
 }

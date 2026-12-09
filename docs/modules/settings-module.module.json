@@ -11,12 +11,12 @@
     "php/db.php"
   ],
   "db_tables": [
-    "ai_settings (read/write: api_url, api_key, model configs)",
-    "ai_masking_rules (read/write: pattern, replacement)",
-    "ai_usage_logs (read: usage history)",
-    "ai_error_logs (read: error logs)",
-    "wa_users (read/write: phone_number, full_name, role, is_active)",
-    "wa_approval_rules (read/write: request_type, approval_levels, level1_role, level2_role, min_amount_for_l2)"
+    "ai_settings",
+    "ai_masking_rules",
+    "ai_usage_logs",
+    "ai_error_logs",
+    "wa_users",
+    "wa_approval_rules"
   ],
   "db_migrations": [],
   "depends_on": [
@@ -41,5 +41,13 @@
     "wa_approval_setting.php?action=load_users|save_user|delete_user|load_rules|save_rule"
   ],
   "coupling": "high",
-  "extract_notes": "Central configuration hub. Changes affect all AI-enabled modules. Role-based approval system: SUPERVISOR, APPROVER, DIREKTUR. Whitelisted WhatsApp users managed here."
+  "extract_notes": "Central configuration hub. Changes affect all AI-enabled modules. Role-based approval system: SUPERVISOR, APPROVER, DIREKTUR. Whitelisted WhatsApp users managed here.",
+  "db_access": {
+    "ai_settings": "read/write: api_url, api_key, model configs",
+    "ai_masking_rules": "read/write: pattern, replacement",
+    "ai_usage_logs": "read: usage history",
+    "ai_error_logs": "read: error logs",
+    "wa_users": "read/write: phone_number, full_name, role, is_active",
+    "wa_approval_rules": "read/write: request_type, approval_levels, level1_role, level2_role, min_amount_for_l2"
+  }
 }

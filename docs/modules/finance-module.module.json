@@ -10,15 +10,13 @@
     "php/db.php"
   ],
   "db_tables": [
-    "purchase_orders (read: status, total_nilai, nama_proyek, nama_vendor)",
-    "finance_payment (write: no_bayar, po_id, jumlah, metode, tanggal_bayar, bukti_foto)",
-    "goods_receipts (read: status_match)",
-    "wa_pending_approvals (write: draft_code, status, payload_json)",
-    "wa_users (read: role, is_active for approvers)"
+    "purchase_orders",
+    "finance_payments",
+    "goods_receipts",
+    "wa_pending_approvals",
+    "wa_users"
   ],
-  "db_migrations": [
-    "CREATE TABLE IF NOT EXISTS finance_payments"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
@@ -53,5 +51,12 @@
     "6. wa_approve.php processes approval (not relevant for READ-ONLY)"
   ],
   "coupling": "high",
-  "extract_notes": "Uses dynamic approval rules from wa_approval_rules table. Supports 1-level or 2-level approval based on amount threshold. Draft code format: DRAF-XXXX. Payment number format: BYR-YYYYMMDD-XXXX. Must integrate with WhatsApp Hermes gateway for notifications."
+  "extract_notes": "Uses dynamic approval rules from wa_approval_rules table. Supports 1-level or 2-level approval based on amount threshold. Draft code format: DRAF-XXXX. Payment number format: BYR-YYYYMMDD-XXXX. Must integrate with WhatsApp Hermes gateway for notifications.",
+  "db_access": {
+    "purchase_orders": "read: status, total_nilai, nama_proyek, nama_vendor",
+    "finance_payments": "write: no_bayar, po_id, jumlah, metode, tanggal_bayar, bukti_foto",
+    "goods_receipts": "read: status_match",
+    "wa_pending_approvals": "write: draft_code, status, payload_json",
+    "wa_users": "read: role, is_active for approvers"
+  }
 }

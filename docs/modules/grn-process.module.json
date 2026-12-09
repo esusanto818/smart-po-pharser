@@ -10,23 +10,19 @@
     "php/db.php"
   ],
   "db_tables": [
-    "purchase_orders (read: status, total_nilai)",
-    "purchase_order_items (read/write: qty_po, qty_terima, selisih)",
-    "goods_receipts (write: no_grn, po_id, no_surat_jalan, status_match, bukti_foto)",
-    "goods_receipt_items (write: grn_id, kode_barang, qty_po, qty_diterima, selisih)",
-    "master_material (read/write: stok_gudang)",
-    "ai_usage_logs (write: token logging)"
+    "purchase_orders",
+    "purchase_order_items",
+    "goods_receipts",
+    "goods_receipt_items",
+    "master_material",
+    "ai_usage_logs"
   ],
-  "db_migrations": [
-    "ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS bukti_foto TEXT",
-    "ALTER TABLE master_material ADD COLUMN IF NOT EXISTS stok_allocated NUMERIC DEFAULT 0"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
     "shared-ai-client",
-    "shared-auth",
-    "shared-ai-client"
+    "shared-auth"
   ],
   "needs_config": [
     "AI Vision API endpoint and key for OCR",
@@ -80,5 +76,13 @@
     "DRAF-XXXX"
   ],
   "coupling": "high",
-  "extract_notes": "Uses Hermes WhatsApp integration. Protected CLI entry points must NOT be altered. Status keywords are parsed by Hermes for WhatsApp replies. Anti-duplicate check on no_surat_jalan is critical."
+  "extract_notes": "Uses Hermes WhatsApp integration. Protected CLI entry points must NOT be altered. Status keywords are parsed by Hermes for WhatsApp replies. Anti-duplicate check on no_surat_jalan is critical.",
+  "db_access": {
+    "purchase_orders": "read: status, total_nilai",
+    "purchase_order_items": "read/write: qty_po, qty_terima, selisih",
+    "goods_receipts": "write: no_grn, po_id, no_surat_jalan, status_match, bukti_foto",
+    "goods_receipt_items": "write: grn_id, kode_barang, qty_po, qty_diterima, selisih",
+    "master_material": "read/write: stok_gudang",
+    "ai_usage_logs": "write: token logging"
+  }
 }

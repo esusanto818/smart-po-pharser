@@ -11,11 +11,13 @@
     "php/wa_approval_setting.php"
   ],
   "db_tables": [
-    "wa_users (read/write: phone_number, full_name, role, is_active)",
-    "wa_approval_rules (read/write: request_type, approval_levels, level1_role, level2_role, min_amount_for_l2)",
-    "wa_pending_approvals (read/write: draft_code, status, payload_json, required_levels, current_level)"
+    "wa_users",
+    "wa_approval_rules",
+    "wa_pending_approvals"
   ],
-  "db_migrations": [],
+  "db_migrations": [
+    "sql/init_approval_wa.sql"
+  ],
   "depends_on": [],
   "needs_config": [
     "Hermes binary path: /home/myadmin/.npm-global/bin/hermes",
@@ -27,5 +29,10 @@
   ],
   "css_tokens_used": [],
   "coupling": "medium",
-  "extract_notes": "Protected CLI entry points: wa_submit_sj.php and wa_approve.php. Must NOT alter status keywords (OK_SUBMITTED, DITOLAK, DUPLIKAT, DUPLIKAT_DRAF, TIDAK_COCOK, WARNING, DRAF-XXXX). Critical for Hermes WhatsApp integration."
+  "extract_notes": "Protected CLI entry points: wa_submit_sj.php and wa_approve.php. Must NOT alter status keywords (OK_SUBMITTED, DITOLAK, DUPLIKAT, DUPLIKAT_DRAF, TIDAK_COCOK, WARNING, DRAF-XXXX). Critical for Hermes WhatsApp integration.",
+  "db_access": {
+    "wa_users": "read/write: phone_number, full_name, role, is_active",
+    "wa_approval_rules": "read/write: request_type, approval_levels, level1_role, level2_role, min_amount_for_l2",
+    "wa_pending_approvals": "read/write: draft_code, status, payload_json, required_levels, current_level"
+  }
 }
