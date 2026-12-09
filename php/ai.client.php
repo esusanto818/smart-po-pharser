@@ -25,12 +25,14 @@ function callAiWithFallback($pdo, $modul, $messages, $temperature = 0.0, $jsonMo
     $apiUrl = $cfg['ai_api_url'] ?? 'https://groq.com';
     $apiKey = $cfg['ai_api_key'] ?? '';
 
-    // Susun daftar urutan model: Model Khusus Agen (jika diisi) -> Model Utama -> Model Cadangan
-    $rawModels = array_filter([
-        $preferredModel,
-        $cfg['ai_model_primary'] ?? 'openai/gpt-oss-120b',
-        $cfg['ai_model_fallback'] ?? 'llama-3.1-8b-instant'
-    ]);
+    // Susun daftar urutan model: Model Khusus Agen (jika diisi, bisa plusieurs dipisah koma) -> Model Utama -> Model Cadangan
+    $preferredList = ($preferredModel !== null && $preferredModel !== '')
+        ? preg_split('/\s*,\s*/', $preferredModel, -1, PREG_SPLIT_NO_EMPTY)
+        : [];
+    $rawModels = array_filter(array_merge(
+        $preferredList,
+        [$cfg['ai_model_primary'] ?? 'openai/gpt-oss-120b', $cfg['ai_model_fallback'] ?? 'llama-3.1-8b-instant']
+    ));
     $models = array_values(array_unique($rawModels));
 
     $lastError = '';
@@ -39,22 +41,30 @@ function callAiWithFallback($pdo, $modul, $messages, $temperature = 0.0, $jsonMo
         $payload = [
             'model' => $modelName,
             'messages' => $messages,
-            'temperature' => $temperature
+            'temperature' => $temperature,
+            'max_tokens' => 512  // Cukup untuk respons JSON audit, hemat token & latensi
         ];
 
         if ($jsonMode) {
             $payload['response_format'] = ['type' => 'json_object'];
         }
 
+        // Nonaktifkan mode reasoning/thinking untuk model yang mendukungnya (mempercepat respons)
+        // NVIDIA NIM Nemotron mendukung chat_template_kwargs.enable_thinking = false
+        if (strpos($modelName, 'nemotron') !== false || strpos($modelName, 'nvidia/') === 0) {
+            $payload['chat_template_kwargs'] = ['enable_thinking' => false];
+        }
+
         $ch = curl_init($apiUrl);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
             'Authorization: Bearer ' . $apiKey
         ]);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 25);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 8);   // Timeout ketat agar fallback cepat (< 2 detik total ideal)
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

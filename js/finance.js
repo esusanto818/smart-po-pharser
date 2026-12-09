@@ -78,14 +78,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? '<span class="aksi-lunas">—</span>'
                 : `<button type="button" class="btn btn-sm btn-bayar" data-po-id="${esc(p.id)}" data-sisa="${sisa}">Bayar</button>`;
             return `<tr>
-                <td><strong>${esc(p.no_po)}</strong><br><small>${esc(p.tanggal_po || '-')}</small><br><small class="aging-cell">${agingLabel(p.aging_hari, p.tanggal_acuan)}</small></td>
-                <td>${esc(p.nama_proyek || '-')} / ${esc(p.nama_vendor || '-')}</td>
-                <td class="text-right">${rupiah(p.total_nilai)}</td>
-                <td class="text-right">${rupiah(p.sudah_bayar)}</td>
-                <td class="text-right"><strong>${rupiah(sisa)}</strong></td>
-                <td>${statusBarangBadge(p.status)}</td>
-                <td><span class="badge-bayar ${sb.cls}">${sb.label}</span></td>
-                <td>${aksi}</td>
+                <td class="text-left"><strong>${esc(p.no_po)}</strong><br><small>${esc(p.tanggal_po || '-')}</small><br><small class="aging-cell">${agingLabel(p.aging_hari, p.tanggal_acuan)}</small></td>
+                <td class="text-left">${esc(p.nama_proyek || '-')} / ${esc(p.nama_vendor || '-')}</td>
+                <td class="num-right">${rupiah(p.total_nilai)}</td>
+                <td class="num-right">${rupiah(p.sudah_bayar)}</td>
+                <td class="num-right"><strong>${rupiah(sisa)}</strong></td>
+                <td class="text-left">${statusBarangBadge(p.status)}</td>
+                <td class="text-left"><span class="badge-bayar ${sb.cls}">${sb.label}</span></td>
+                <td class="text-left">${aksi}</td>
             </tr>`;
         }).join('') || '<tr><td colspan="8" class="text-center">Tidak ada PO aktif.</td></tr>';
 
@@ -97,12 +97,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         finHistoryBody.innerHTML = data.history.map(h => `<tr>
-            <td><strong>${esc(h.no_bayar)}</strong><br><small>${esc(h.tanggal_bayar)}</small></td>
-            <td>${esc(h.no_po || '-')}<br><small>${esc(h.nama_vendor || '')}</small></td>
-            <td class="text-right"><strong>${rupiah(h.jumlah)}</strong></td>
-            <td>${esc(h.metode)}</td>
-            <td>${h.draft_code ? '<code>' + esc(h.draft_code) + '</code>' : '-'}</td>
-            <td>${esc(h.status)}</td>
+            <td class="text-left"><strong>${esc(h.no_bayar)}</strong><br><small>${esc(h.tanggal_bayar)}</small></td>
+            <td class="text-left">${esc(h.no_po || '-')}<br><small>${esc(h.nama_vendor || '')}</small></td>
+            <td class="num-right"><strong>${rupiah(h.jumlah)}</strong></td>
+            <td class="text-left">${esc(h.metode)}</td>
+            <td class="text-left">${h.draft_code ? '<code>' + esc(h.draft_code) + '</code>' : '-'}</td>
+            <td class="text-left">${esc(h.status)}</td>
         </tr>`).join('') || '<tr><td colspan="6" class="text-center">Belum ada riwayat pembayaran.</td></tr>';
     }
 

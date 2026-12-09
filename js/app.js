@@ -51,53 +51,53 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             monitorInventoryBody.innerHTML = (data.inventory || []).map(item => `
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                    <td style="padding: 8px;"><strong>${escapeHtml(item.kode_barang)}</strong></td>
-                    <td style="padding: 8px;">${escapeHtml(item.nama_barang)}</td>
-                    <td style="padding: 8px; text-align: right;">${item.stok_gudang} ${escapeHtml(item.satuan)}</td>
-                    <td style="padding: 8px; text-align: right; color: #d97706; font-weight: bold;">${item.stok_allocated}</td>
-                    <td style="padding: 8px; text-align: right; color: #16a34a; font-weight: bold;">${item.stok_free}</td>
+                <tr>
+                    <td class="text-left" style="padding: 8px;"><strong>${escapeHtml(item.kode_barang)}</strong></td>
+                    <td class="text-left" style="padding: 8px;">${escapeHtml(item.nama_barang)}</td>
+                    <td class="num-right" style="padding: 8px;">${item.stok_gudang} ${escapeHtml(item.satuan)}</td>
+                    <td class="num-right" style="padding: 8px; color: #d97706; font-weight: bold;">${item.stok_allocated}</td>
+                    <td class="num-right" style="padding: 8px; color: #16a34a; font-weight: bold;">${item.stok_free}</td>
                 </tr>
-            `).join('') || '<tr><td colspan="5" style="padding:12px; text-align:center;">Data material kosong</td></tr>';
+            `).join('') || '<tr><td colspan="5" class="text-center" style="padding:12px;">Data material kosong</td></tr>';
 
             if (monitorAllocationBody) {
                 monitorAllocationBody.innerHTML = (data.allocations || []).map(alc => `
-                    <tr style="border-bottom: 1px solid #f1f5f9;">
-                        <td style="padding: 8px;">
+                    <tr>
+                        <td class="text-left" style="padding: 8px;">
                             <strong>${escapeHtml(alc.no_alokasi)}</strong><br>
                             <small style="color:#64748b;">${escapeHtml(alc.waktu_alokasi)}</small>
                         </td>
-                        <td style="padding: 8px;">${escapeHtml(alc.nama_proyek)}</td>
-                        <td style="padding: 8px;">${escapeHtml(alc.daftar_item)}</td>
-                        <td style="padding: 8px; text-align: center;">
+                        <td class="text-left" style="padding: 8px;">${escapeHtml(alc.nama_proyek)}</td>
+                        <td class="text-left" style="padding: 8px;">${escapeHtml(alc.daftar_item)}</td>
+                        <td class="text-center" style="padding: 8px;">
                             <span class="badge badge-cukup">ALLOCATED</span>
                         </td>
                     </tr>
-                `).join('') || '<tr><td colspan="4" style="padding:12px; text-align:center;">Belum ada riwayat alokasi stok</td></tr>';
+                `).join('') || '<tr><td colspan="4" class="text-center" style="padding:12px;">Belum ada riwayat alokasi stok</td></tr>';
             }
 
             monitorPoBody.innerHTML = (data.purchase_orders || []).map(po => `
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                    <td style="padding: 8px;">
+                <tr>
+                    <td class="text-left" style="padding: 8px;">
                         <strong>${escapeHtml(po.no_po)}</strong><br>
                         <small style="color:#64748b;">${escapeHtml(po.waktu_buat)}</small>
                     </td>
-                    <td style="padding: 8px;">
+                    <td class="text-left" style="padding: 8px;">
                         <div>${escapeHtml(po.nama_proyek)}</div>
                         <small style="color:#64748b;">Vendor: ${escapeHtml(po.nama_vendor)}</small>
                     </td>
-                    <td style="padding: 8px;">${escapeHtml(po.daftar_item)}</td>
-                    <td style="padding: 8px; text-align: right;">${formatRupiah(po.total_nilai)}</td>
-                    <td style="padding: 8px; text-align: center;">
+                    <td class="text-left" style="padding: 8px;">${escapeHtml(po.daftar_item)}</td>
+                    <td class="num-right" style="padding: 8px;">${formatRupiah(po.total_nilai)}</td>
+                    <td class="text-center" style="padding: 8px;">
                         <span class="badge badge-cukup">${escapeHtml(po.status)}</span>
                     </td>
                 </tr>
-            `).join('') || '<tr><td colspan="5" style="padding:12px; text-align:center;">Belum ada transaksi PO</td></tr>';
+            `).join('') || '<tr><td colspan="5" class="text-center" style="padding:12px;">Belum ada transaksi PO</td></tr>';
 
         } catch (err) {
             console.error('Gagal memuat dashboard:', err);
-            monitorInventoryBody.innerHTML = `<tr><td colspan="5" style="padding:12px; text-align:center; color:#dc2626;">Error: ${escapeHtml(err.message)}</td></tr>`;
-            monitorPoBody.innerHTML = `<tr><td colspan="5" style="padding:12px; text-align:center; color:#dc2626;">Error: ${escapeHtml(err.message)}</td></tr>`;
+            monitorInventoryBody.innerHTML = `<tr><td colspan="5" class="text-center" style="padding:12px; color:#dc2626;">Error: ${escapeHtml(err.message)}</td></tr>`;
+            monitorPoBody.innerHTML = `<tr><td colspan="5" class="text-center" style="padding:12px; color:#dc2626;">Error: ${escapeHtml(err.message)}</td></tr>`;
         }
     }
 
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnExtract.disabled = true;
         btnExtract.textContent = 'Mengaudit...';
         advisorBox.className = 'ai-eval-box advisor-box hidden'; advisorBox.style.cssText = 'display:none;';
-        showStatus('Agen 1 & Agen 2 sedang mengaudit stok dan RAB PostgreSQL...', 'info');
+        showStatus('Agen 1 & Agen 2 sedang mengaudit ketersediaan stok...', 'info');
 
         try {
             const response = await fetch('php/extract_po.php', {
@@ -227,7 +227,22 @@ document.addEventListener('DOMContentLoaded', () => {
         btnReleasePO.disabled = false;
 
         const items = Array.isArray(data.items) ? data.items : [];
-        if (items.length === 0) return;
+
+        // Handle items kosong - set bisa_release false
+        if (items.length === 0) {
+            const canRelease = false;
+            const isKritis = true;
+
+            [btnAllocate, btnReleasePO].forEach(btn => {
+                btn.disabled = true;
+                btn.style.backgroundColor = '#7f1d1d'; // danger
+                btn.style.cursor = 'not-allowed';
+                btn.style.opacity = '0.7';
+            });
+            btnAllocate.textContent = '🔒 Tidak Ada Item';
+            btnReleasePO.textContent = '🔒 Tidak Ada Item';
+            return;
+        }
 
         const namaProyek = (data.nama_proyek || '').trim();
         const isProyekValid = namaProyek !== '' && namaProyek.toLowerCase() !== 'tidak disebutkan';
@@ -264,7 +279,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const canRelease = true;
+        // Gunakan bisa_release dari advisor, default true jika tidak ada
+        const canRelease = advisor?.bisa_release !== false;
         const isKritis = advisor?.level_risiko === 'KRITIS';
 
         btnAllocate.disabled = !canRelease;
@@ -303,8 +319,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 let badgeClass = 'badge-tidak-ada';
                 if (item.status_stok === 'STOK_CUKUP') badgeClass = 'badge-cukup';
                 else if (item.status_stok === 'STOK_KURANG') badgeClass = 'badge-kurang';
+                // TIDAK_TERDAFTAR tetap pakai badge-tidak-ada
 
-                const rabInfo = item.status_rab ? `<br><small>(${escapeHtml(item.status_rab)})</small>` : '';
                 const diminta = Number(item.qty_diminta || 0);
                 const stok = Number(item.stok_gudang || 0);
                 const splitHint = (stok > 0 && diminta > stok)
@@ -313,15 +329,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${escapeHtml(item.kode_barang || '-')}</strong></td>
-                    <td>${escapeHtml(item.nama_barang || '-')}</td>
-                    <td>${diminta} ${escapeHtml(item.satuan || '')}${splitHint}</td>
-                    <td>${stok}</td>
-                    <td>${formatRupiah(item.harga_satuan)}</td>
-                    <td><span class="badge ${badgeClass}">${escapeHtml(item.status_stok)}</span>${rabInfo}</td>
+                    <td class="text-left"><strong>${escapeHtml(item.kode_barang || 'Tidak dikenal')}</strong></td>
+                    <td class="text-left">${escapeHtml(item.nama_barang || 'Tidak dikenal')}</td>
+                    <td class="num-right">${diminta} ${escapeHtml(item.satuan || '')}${splitHint}</td>
+                    <td class="num-right">${stok}</td>
+                    <td class="num-right">${formatRupiah(item.harga_satuan)}</td>
+                    <td class="text-left"><span class="badge ${badgeClass}">${escapeHtml(item.status_stok)}</span></td>
                 `;
                 itemsTableBody.appendChild(tr);
             });
+        } else {
+            // Render pesan jika items kosong
+            itemsTableBody.innerHTML = '<tr><td colspan="6" class="text-center" style="padding:12px;">Tidak ada item yang diekstrak</td></tr>';
         }
 
         if (advisor) {
@@ -337,15 +356,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const pal = themeMap[level] || themeMap.PERINGATAN;
             advisorBox.style.cssText = `display:block; padding:14px 16px; margin-bottom:16px; border-radius:8px; background-color:${pal.bg}; border:1px solid ${pal.border}; border-left:6px solid ${pal.border}; color:${pal.text};`;
 
+            // Info rincian hanya tentang stok fisik dan ketersediaan
             const infoRincian = (Array.isArray(data.items) ? data.items : []).map(it => {
-                const d = Number(it.qty_diminta || 0);
-                const a = Number(it.qty_alokasi || 0);
-                const s = Number(it.stok_gudang || 0);
+                const diminta = Number(it.qty_diminta || 0);
+                const stokTersedia = Number(it.stok_gudang || 0);
                 const sat = it.satuan || '';
-                if (a > 0 && d !== a) {
-                    const dariStok = Math.min(s, a);
-                    const bookingPo = Math.max(0, a - dariStok);
-                    return `Rincian ${it.nama_barang}: PO ${d} ${sat} | Alokasi Proyek ${data.nama_proyek || '-'}: ${a} ${sat} (Stok Gudang: ${dariStok} ${sat}, Booking PO: ${bookingPo} ${sat}).`;
+                const status = it.status_stok || 'TIDAK_TERDAFTAR';
+
+                // Hanya tampilkan rincian bila item terdaftar di katalog
+                if (status !== 'TIDAK_TERDAFTAR' && stokTersedia > 0) {
+                    const keterangan = status === 'STOK_CUKUP' ? 'stok cukup' : (status === 'STOK_KURANG' ? 'stok kurang' : 'status lain');
+                    return `Stok ${it.nama_barang || '-'}: ${diminta} ${sat} diminta, ${stokTersedia} ${sat} tersedia (${keterangan}).`;
                 }
                 return '';
             }).filter(Boolean).join(' ');

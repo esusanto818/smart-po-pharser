@@ -7,30 +7,56 @@
   <link rel="stylesheet" href="css/responsive-theme.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/finance.css">
+  <link rel="stylesheet" href="css/sidebar.css">
   <script src="js/theme.js"></script>
 </head>
-<body>
-  <div class="container">
+<body class="app-layout">
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar" aria-label="Navigasi Modul">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">📦</span>
+        <div>
+          <strong>Smart PO Parser</strong>
+          <small>AI Integrator — Gudang &amp; Keuangan</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav" aria-label="Navigasi Modul">
+        <a href="index.html" data-page="index" data-label="1. Smart PO &amp; Stock"><span class="nav-icon">🧠</span><span class="nav-label">1. Smart PO &amp; Stock</span><span class="nav-badge" data-badge="low_stock" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="grn.html" data-page="grn" data-label="2. Penerimaan (GRN)"><span class="nav-icon">📥</span><span class="nav-label">2. Penerimaan (GRN)</span><span class="nav-badge" data-badge="po_waiting_grn" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <div class="nav-group" data-group="warehouse">
+          <a href="warehouse.html" data-page="warehouse" data-label="3. Warehouse (WHR)"><span class="nav-icon">🏭</span><span class="nav-label">3. Warehouse (WHR)</span><span class="nav-badge" data-badge="pending_putaway" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+          <div class="nav-submenu">
+            <a href="warehouse.html#stok" data-page="warehouse" data-subtab="stok" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Stok &amp; Riwayat</span></a>
+            <a href="warehouse.html#putaway" data-page="warehouse" data-subtab="putaway" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Putaway (WHR)</span></a>
+            <a href="warehouse.html#master" data-page="warehouse" data-subtab="master" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Master Gudang</span></a>
+            <a href="warehouse.html#transfer" data-page="warehouse" data-subtab="transfer" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Transfer Gudang</span></a>
+            <a href="issue.html" data-page="issue" data-subtab="issue" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Issue Proyek</span></a>
+          </div>
+        </div>
+        <a href="finance.html" data-page="finance" data-label="4. Finance"><span class="nav-icon">💰</span><span class="nav-label">4. Finance</span><span class="nav-badge" data-badge="unpaid_invoices" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="setting.html" data-page="setting" data-label="5. Pengaturan"><span class="nav-icon">⚙️</span><span class="nav-label">5. Pengaturan</span><span class="nav-badge" data-badge="pending_approvals" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+      </nav>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="theme-toggle sidebar-theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <main class="main-content">
+      <button type="button" class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰ Menu Navigasi</button>
+      <div class="container">
     <header class="app-header">
       <div class="header-top">
         <div class="header-titles">
           <h1>Modul Finance — Pembayaran PO &amp; Kas Keluar</h1>
           <p>Pencatatan pembayaran vendor per Purchase Order dengan antrean approval WhatsApp dinamis (mengikuti matriks <code>wa_approval_rules</code> tipe FINANCE)</p>
         </div>
-        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
-          <span class="theme-toggle-icon">☀️</span>
-          <span class="theme-toggle-label">Light</span>
-        </button>
       </div>
     </header>
-
-    <nav class="nav-tabs" aria-label="Navigasi Modul">
-      <a href="index.html">1. Smart PO &amp; Stock</a>
-      <a href="grn.html">2. Penerimaan Barang (GRN)</a>
-      <a href="issue.html">3. Pengeluaran Proyek (Issue)</a>
-      <a href="finance.html" class="active">4. Finance</a>
-      <a href="setting.html">5. Pengaturan</a>
-    </nav>
 
     <section class="card">
       <h2>1. Ringkasan Kas</h2>
@@ -78,14 +104,14 @@
         <table>
           <thead>
             <tr>
-              <th>No. PO &amp; Tgl</th>
-              <th>Proyek &amp; Vendor</th>
-              <th>Total PO</th>
-              <th>Sudah Bayar</th>
-              <th>Sisa</th>
-              <th>Status Barang</th>
-              <th>Status Bayar</th>
-              <th>Aksi</th>
+              <th class="text-left">No. PO &amp; Tgl</th>
+              <th class="text-left">Proyek &amp; Vendor</th>
+              <th class="num-right">Total PO</th>
+              <th class="num-right">Sudah Bayar</th>
+              <th class="num-right">Sisa</th>
+              <th class="text-left">Status Barang</th>
+              <th class="text-left">Status Bayar</th>
+              <th class="text-left">Aksi</th>
             </tr>
           </thead>
           <tbody id="finPoBody">
@@ -101,12 +127,12 @@
         <table>
           <thead>
             <tr>
-              <th>No. Bayar &amp; Tgl</th>
-              <th>PO &amp; Vendor</th>
-              <th>Jumlah</th>
-              <th>Metode</th>
-              <th>Kode Draf WA</th>
-              <th>Status</th>
+              <th class="text-left">No. Bayar &amp; Tgl</th>
+              <th class="text-left">PO &amp; Vendor</th>
+              <th class="num-right">Jumlah</th>
+              <th class="text-left">Metode</th>
+              <th class="text-left">Kode Draf WA</th>
+              <th class="text-left">Status</th>
             </tr>
           </thead>
           <tbody id="finHistoryBody">
@@ -115,7 +141,10 @@
         </table>
       </div>
     </section>
+      </div>
+    </main>
   </div>
+  <script src="js/sidebar.js"></script>
   <script src="js/finance.js"></script>
 </body>
 </html>

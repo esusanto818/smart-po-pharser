@@ -7,30 +7,56 @@
   <link rel="stylesheet" href="css/responsive-theme.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/alloc-modal.css">
+  <link rel="stylesheet" href="css/sidebar.css">
   <script src="js/theme.js"></script>
 </head>
-<body>
-  <div class="container">
+<body class="app-layout">
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar" aria-label="Navigasi Modul">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">📦</span>
+        <div>
+          <strong>Smart PO Parser</strong>
+          <small>AI Integrator — Gudang &amp; Keuangan</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav" aria-label="Navigasi Modul">
+        <a href="index.html" data-page="index" data-label="1. Smart PO &amp; Stock"><span class="nav-icon">🧠</span><span class="nav-label">1. Smart PO &amp; Stock</span><span class="nav-badge" data-badge="low_stock" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="grn.html" data-page="grn" data-label="2. Penerimaan (GRN)"><span class="nav-icon">📥</span><span class="nav-label">2. Penerimaan (GRN)</span><span class="nav-badge" data-badge="po_waiting_grn" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <div class="nav-group" data-group="warehouse">
+          <a href="warehouse.html" data-page="warehouse" data-label="3. Warehouse (WHR)"><span class="nav-icon">🏭</span><span class="nav-label">3. Warehouse (WHR)</span><span class="nav-badge" data-badge="pending_putaway" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+          <div class="nav-submenu">
+            <a href="warehouse.html#stok" data-page="warehouse" data-subtab="stok" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Stok &amp; Riwayat</span></a>
+            <a href="warehouse.html#putaway" data-page="warehouse" data-subtab="putaway" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Putaway (WHR)</span></a>
+            <a href="warehouse.html#master" data-page="warehouse" data-subtab="master" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Master Gudang</span></a>
+            <a href="warehouse.html#transfer" data-page="warehouse" data-subtab="transfer" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Transfer Gudang</span></a>
+            <a href="issue.html" data-page="issue" data-subtab="issue" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Issue Proyek</span></a>
+          </div>
+        </div>
+        <a href="finance.html" data-page="finance" data-label="4. Finance"><span class="nav-icon">💰</span><span class="nav-label">4. Finance</span><span class="nav-badge" data-badge="unpaid_invoices" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="setting.html" data-page="setting" data-label="5. Pengaturan"><span class="nav-icon">⚙️</span><span class="nav-label">5. Pengaturan</span><span class="nav-badge" data-badge="pending_approvals" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+      </nav>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="theme-toggle sidebar-theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <main class="main-content">
+      <button type="button" class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰ Menu Navigasi</button>
+      <div class="container">
     <header class="app-header">
       <div class="header-top">
         <div class="header-titles">
           <h1>Pengeluaran Barang Proyek (Material Issue)</h1>
           <p>Validasi permintaan pengeluaran material lapangan terhadap alokasi proyek &amp; stok gudang</p>
         </div>
-        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
-          <span class="theme-toggle-icon">☀️</span>
-          <span class="theme-toggle-label">Light</span>
-        </button>
       </div>
     </header>
-
-    <nav class="nav-tabs" aria-label="Navigasi Modul">
-      <a href="index.html">1. Smart PO &amp; Stock</a>
-      <a href="grn.html">2. Penerimaan Barang (GRN)</a>
-      <a href="issue.html" class="active">3. Pengeluaran Proyek (Issue)</a>
-      <a href="finance.html">4. Finance</a>
-      <a href="setting.html">5. Pengaturan</a>
-    </nav>
 
     <section class="card">
       <h2>1. Input Permintaan Pengeluaran Material</h2>
@@ -38,7 +64,7 @@
       <textarea id="rawIssueText" placeholder="Contoh: Proyek Gedung A ambil 20 sak Semen Gresik 40kg oleh Mandor Budi hari ini..."></textarea>
 
       <div class="btn-group">
-        <button type="button" id="btnAuditIssue" class="btn btn-primary">Audit Pengeluaran Barang</button>
+        <button type="button" id="btnAuditIssue" class="btn btn-primary">Validasi Alokasi Proyek</button>
         <button type="button" id="btnClearIssue" class="btn btn-secondary">Bersihkan</button>
       </div>
       <div id="issueStatusBox" style="margin-top:12px;"></div>
@@ -56,15 +82,17 @@
         <table>
           <thead>
             <tr>
-              <th>Kode</th>
-              <th>Material</th>
-              <th>Alokasi</th>
-              <th>Qty Keluar</th>
-              <th>Status</th>
+              <th class="text-left">Kode</th>
+              <th class="text-left">Material</th>
+              <th class="num-right">Total Alokasi</th>
+              <th class="num-right">Sudah Keluar</th>
+              <th class="num-right">Sisa Alokasi</th>
+              <th class="num-right">Qty Keluar</th>
+              <th class="text-left">Status</th>
             </tr>
           </thead>
           <tbody id="issueItemsBody">
-            <tr><td colspan="5" class="text-center">Belum ada data pengeluaran diaudit</td></tr>
+            <tr><td colspan="7" class="text-center">Belum ada data pengeluaran diaudit</td></tr>
           </tbody>
         </table>
       </div>
@@ -75,12 +103,33 @@
       </div>
 
       <div class="btn-group">
-        <button type="button" id="btnConfirmIssue" class="btn btn-success">Konfirmasi Pengeluaran &amp; Potong Stok</button>
+        <button type="button" id="btnConfirmIssue" class="btn btn-success" disabled>Konfirmasi Keluar Barang &amp; Potong Stok</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>3. Live Monitor Pengeluaran Barang &amp; Stok Gudang</h2>
+      <h2>3. Sisa Material Proyek Belum Di-Issue</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">Proyek</th>
+              <th class="text-left">Kode</th>
+              <th class="text-left">Material</th>
+              <th class="num-right">Total Alokasi</th>
+              <th class="num-right">Sudah Keluar</th>
+              <th class="num-right">Sisa Belum Di-Issue</th>
+            </tr>
+          </thead>
+          <tbody id="sisaProyekBody">
+            <tr><td colspan="6" class="text-center">Memuat sisa material per proyek...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Live Monitor Pengeluaran Barang &amp; Stok Gudang</h2>
       <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
         <button type="button" id="btnRefreshIssueMonitor" class="btn btn-secondary">Refresh Data</button>
       </div>
@@ -90,9 +139,9 @@
         <table>
           <thead>
             <tr>
-              <th>No. Issue &amp; Tgl</th>
-              <th>Proyek &amp; Penerima</th>
-              <th>Item Keluar</th>
+              <th class="text-left">No. Issue &amp; Tgl</th>
+              <th class="text-left">Proyek &amp; Penerima</th>
+              <th class="text-left">Item Keluar</th>
             </tr>
           </thead>
           <tbody id="monitorIssueHistoryBody">
@@ -106,11 +155,11 @@
         <table>
           <thead>
             <tr>
-              <th>Kode</th>
-              <th>Material</th>
-              <th>Stok Fisik</th>
-              <th>Alokasi</th>
-              <th>Stok Free</th>
+              <th class="text-left">Kode</th>
+              <th class="text-left">Material</th>
+              <th class="num-right">Stok Fisik</th>
+              <th class="num-right">Alokasi</th>
+              <th class="num-right">Stok Free</th>
             </tr>
           </thead>
           <tbody id="monitorIssueStockBody">
@@ -119,7 +168,10 @@
         </table>
       </div>
     </section>
+      </div>
+    </main>
   </div>
+  <script src="js/sidebar.js"></script>
   <script src="js/issue.js"></script>
   <script src="js/alloc_modal.js"></script>
 </body>

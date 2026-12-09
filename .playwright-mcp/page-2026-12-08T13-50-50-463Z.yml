@@ -1,0 +1,272 @@
+- generic [ref=f27e2]:
+  - complementary "Navigasi Modul" [ref=f27e3]:
+    - generic [ref=f27e4]:
+      - generic [ref=f27e5]: 📦
+      - generic [ref=f27e6]:
+        - strong [ref=f27e7]: Smart PO Parser
+        - generic [ref=f27e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f27e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f27e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f27e11]: 🧠
+        - generic [ref=f27e12]: 1. Smart PO & Stock
+        - generic [ref=f27e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f27e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f27e15]: 📥
+        - generic [ref=f27e16]: 2. Penerimaan (GRN)
+      - generic [ref=f27e17]:
+        - link "🏭 3. Warehouse (WHR)" [ref=f27e18] [cursor=pointer]:
+          - /url: warehouse.html
+          - generic [ref=f27e19]: 🏭
+          - generic [ref=f27e20]: 3. Warehouse (WHR)
+        - generic [ref=f27e21]:
+          - link "• Stok & Riwayat" [ref=f27e22] [cursor=pointer]:
+            - /url: warehouse.html#stok
+            - generic [ref=f27e23]: •
+            - generic [ref=f27e24]: Stok & Riwayat
+          - link "• Putaway (WHR)" [ref=f27e25] [cursor=pointer]:
+            - /url: warehouse.html#putaway
+            - generic [ref=f27e26]: •
+            - generic [ref=f27e27]: Putaway (WHR)
+          - link "• Master Gudang" [ref=f27e28] [cursor=pointer]:
+            - /url: warehouse.html#master
+            - generic [ref=f27e29]: •
+            - generic [ref=f27e30]: Master Gudang
+          - link "• Transfer Gudang" [ref=f27e31] [cursor=pointer]:
+            - /url: warehouse.html#transfer
+            - generic [ref=f27e32]: •
+            - generic [ref=f27e33]: Transfer Gudang
+          - link "• Issue Proyek" [ref=f27e34] [cursor=pointer]:
+            - /url: issue.html
+            - generic [ref=f27e35]: •
+            - generic [ref=f27e36]: Issue Proyek
+      - link "💰 4. Finance 8" [ref=f27e37] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f27e38]: 💰
+        - generic [ref=f27e39]: 4. Finance
+        - generic [ref=f27e40]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f27e41] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f27e42]: ⚙️
+        - generic [ref=f27e43]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [ref=f27e45] [cursor=pointer]:
+      - generic [ref=f27e46]: ☀️
+      - generic [ref=f27e47]: Light
+  - main [ref=f27e48]:
+    - generic [ref=f27e49]:
+      - generic [ref=f27e52]:
+        - heading "Warehouse (WHR)" [level=1] [ref=f27e53]
+        - paragraph [ref=f27e54]: Putaway GRN ke gudang, master gudang, transfer antar gudang & stok fisik per gudang (warehouse_stocks)
+      - generic [ref=f27e55]:
+        - generic [ref=f27e56]:
+          - heading "6. Stok per Gudang (warehouse_stocks)" [level=2] [ref=f27e57]
+          - button "Refresh Data" [ref=f27e59] [cursor=pointer]
+          - table [ref=f27e61]:
+            - rowgroup [ref=f27e62]:
+              - row [ref=f27e63]:
+                - columnheader "Gudang" [ref=f27e64]
+                - columnheader "Kode" [ref=f27e65]
+                - columnheader "Material" [ref=f27e66]
+                - columnheader "Stok Fisik" [ref=f27e67]
+                - columnheader "Alokasi" [ref=f27e68]
+                - columnheader "Stok Free" [ref=f27e69]
+            - rowgroup [ref=f27e70]:
+              - row [ref=f27e71]:
+                - cell "WH-PROYEK" [ref=f27e72]
+                - cell [ref=f27e73]:
+                  - strong [ref=f27e74]: MAT-001
+                - cell "Semen Gresik PCC 40kg" [ref=f27e75]
+                - cell "50.00" [ref=f27e76]
+                - cell "0.00" [ref=f27e77]
+                - cell "50.00" [ref=f27e78]
+              - row [ref=f27e79]:
+                - cell "WH-UTAMA" [ref=f27e80]
+                - cell [ref=f27e81]:
+                  - strong [ref=f27e82]: MAT-001
+                - cell "Semen Gresik PCC 40kg" [ref=f27e83]
+                - cell "155.00" [ref=f27e84]
+                - cell "0.00" [ref=f27e85]
+                - cell "155.00" [ref=f27e86]
+              - row [ref=f27e87]:
+                - cell "WH-UTAMA" [ref=f27e88]
+                - cell [ref=f27e89]:
+                  - strong [ref=f27e90]: MAT-002
+                - cell "Semen Tiga Roda 50kg" [ref=f27e91]
+                - cell "35.00" [ref=f27e92]
+                - cell "0.00" [ref=f27e93]
+                - cell "35.00" [ref=f27e94]
+              - row [ref=f27e95]:
+                - cell "WH-UTAMA" [ref=f27e96]
+                - cell [ref=f27e97]:
+                  - strong [ref=f27e98]: MAT-003
+                - cell "Besi Beton Polos 8mm" [ref=f27e99]
+                - cell "80.00" [ref=f27e100]
+                - cell "0.00" [ref=f27e101]
+                - cell "80.00" [ref=f27e102]
+              - row [ref=f27e103]:
+                - cell "WH-UTAMA" [ref=f27e104]
+                - cell [ref=f27e105]:
+                  - strong [ref=f27e106]: MAT-004
+                - cell "Besi Beton Ulir 10mm" [ref=f27e107]
+                - cell "110.00" [ref=f27e108]
+                - cell "0.00" [ref=f27e109]
+                - cell "110.00" [ref=f27e110]
+              - row [ref=f27e111]:
+                - cell "WH-UTAMA" [ref=f27e112]
+                - cell [ref=f27e113]:
+                  - strong [ref=f27e114]: MAT-005
+                - cell "Besi Beton Ulir 12mm" [ref=f27e115]
+                - cell "15.00" [ref=f27e116]
+                - cell "0.00" [ref=f27e117]
+                - cell "15.00" [ref=f27e118]
+              - row [ref=f27e119]:
+                - cell "WH-UTAMA" [ref=f27e120]
+                - cell [ref=f27e121]:
+                  - strong [ref=f27e122]: MAT-006
+                - cell "Pasir Lumajang" [ref=f27e123]
+                - cell "20.00" [ref=f27e124]
+                - cell "0.00" [ref=f27e125]
+                - cell "20.00" [ref=f27e126]
+              - row [ref=f27e127]:
+                - cell "WH-UTAMA" [ref=f27e128]
+                - cell [ref=f27e129]:
+                  - strong [ref=f27e130]: MAT-007
+                - cell "Batu Split 1/2" [ref=f27e131]
+                - cell "2.00" [ref=f27e132]
+                - cell "0.00" [ref=f27e133]
+                - cell "2.00" [ref=f27e134]
+              - row [ref=f27e135]:
+                - cell "WH-UTAMA" [ref=f27e136]
+                - cell [ref=f27e137]:
+                  - strong [ref=f27e138]: MAT-008
+                - cell "Holo Galvanis 4x4" [ref=f27e139]
+                - cell "50.00" [ref=f27e140]
+                - cell "0.00" [ref=f27e141]
+                - cell "50.00" [ref=f27e142]
+              - row [ref=f27e143]:
+                - cell "WH-UTAMA" [ref=f27e144]
+                - cell [ref=f27e145]:
+                  - strong [ref=f27e146]: MAT-009
+                - cell "Pipa PVC Wavin AW 3 Inch" [ref=f27e147]
+                - cell "25.00" [ref=f27e148]
+                - cell "0.00" [ref=f27e149]
+                - cell "25.00" [ref=f27e150]
+              - row [ref=f27e151]:
+                - cell "WH-UTAMA" [ref=f27e152]
+                - cell [ref=f27e153]:
+                  - strong [ref=f27e154]: MAT-010
+                - cell "Mortar Utama MU-380" [ref=f27e155]
+                - cell "10.00" [ref=f27e156]
+                - cell "0.00" [ref=f27e157]
+                - cell "10.00" [ref=f27e158]
+        - generic [ref=f27e159]:
+          - heading "7. Riwayat Mutasi Stok Gudang (100 terbaru)" [level=2] [ref=f27e160]
+          - table [ref=f27e162]:
+            - rowgroup [ref=f27e163]:
+              - row [ref=f27e164]:
+                - columnheader "Tanggal" [ref=f27e165]
+                - columnheader "Jenis Mutasi" [ref=f27e166]
+                - columnheader "No. Referensi" [ref=f27e167]
+                - columnheader "Gudang" [ref=f27e168]
+                - columnheader "Material" [ref=f27e169]
+                - columnheader "Masuk (+)" [ref=f27e170]
+                - columnheader "Keluar (-)" [ref=f27e171]
+                - columnheader "Keterangan" [ref=f27e172]
+            - rowgroup [ref=f27e173]:
+              - row [ref=f27e174]:
+                - cell "08-12-2026" [ref=f27e175]
+                - cell "Transfer Masuk" [ref=f27e176]
+                - cell [ref=f27e177]:
+                  - strong [ref=f27e178]: TRF-20261208-0001
+                - cell "WH-PROYEK" [ref=f27e179]
+                - cell [ref=f27e180]:
+                  - strong [ref=f27e181]: MAT-001
+                  - text: "- Semen Gresik PCC 40kg"
+                - cell "+50.00" [ref=f27e182]
+                - cell "-" [ref=f27e183]
+                - cell "Transfer dari WH-UTAMA" [ref=f27e184]
+              - row [ref=f27e185]:
+                - cell "08-12-2026" [ref=f27e186]
+                - cell "Transfer Keluar" [ref=f27e187]
+                - cell [ref=f27e188]:
+                  - strong [ref=f27e189]: TRF-20261208-0001
+                - cell "WH-UTAMA" [ref=f27e190]
+                - cell [ref=f27e191]:
+                  - strong [ref=f27e192]: MAT-001
+                  - text: "- Semen Gresik PCC 40kg"
+                - cell "-" [ref=f27e193]
+                - cell "-50.00" [ref=f27e194]
+                - cell "Transfer ke WH-PROYEK" [ref=f27e195]
+              - row [ref=f27e196]:
+                - cell "08-12-2026" [ref=f27e197]
+                - cell "ISSUE_OUT" [ref=f27e198]
+                - cell [ref=f27e199]:
+                  - strong [ref=f27e200]: ISS-20261208-1927
+                - cell "GLOBAL" [ref=f27e201]
+                - cell [ref=f27e202]:
+                  - strong [ref=f27e203]: MAT-006
+                  - text: "- Pasir Lumajang"
+                - cell "-" [ref=f27e204]
+                - cell "-1.5" [ref=f27e205]
+                - 'cell "Issue Proyek: gedung A (PIC: Andi)" [ref=f27e206]'
+              - row [ref=f27e207]:
+                - cell "08-12-2026" [ref=f27e208]
+                - cell "ISSUE_OUT" [ref=f27e209]
+                - cell [ref=f27e210]:
+                  - strong [ref=f27e211]: ISS-20261208-1927
+                - cell "GLOBAL" [ref=f27e212]
+                - cell [ref=f27e213]:
+                  - strong [ref=f27e214]: MAT-001
+                  - text: "- Semen Gresik PCC 40kg"
+                - cell "-" [ref=f27e215]
+                - cell "-25" [ref=f27e216]
+                - 'cell "Issue Proyek: gedung A (PIC: Andi)" [ref=f27e217]'
+              - row [ref=f27e218]:
+                - cell "08-12-2026" [ref=f27e219]
+                - cell "ISSUE_OUT" [ref=f27e220]
+                - cell [ref=f27e221]:
+                  - strong [ref=f27e222]: ISS-20261208-1927
+                - cell "GLOBAL" [ref=f27e223]
+                - cell [ref=f27e224]:
+                  - strong [ref=f27e225]: MAT-004
+                  - text: "- Besi Beton Ulir 10mm"
+                - cell "-" [ref=f27e226]
+                - cell "-10" [ref=f27e227]
+                - 'cell "Issue Proyek: gedung A (PIC: Andi)" [ref=f27e228]'
+              - row [ref=f27e229]:
+                - cell "08-12-2026" [ref=f27e230]
+                - cell "ISSUE_OUT" [ref=f27e231]
+                - cell [ref=f27e232]:
+                  - strong [ref=f27e233]: ISS-20261208-1927
+                - cell "GLOBAL" [ref=f27e234]
+                - cell [ref=f27e235]:
+                  - strong [ref=f27e236]: MAT-005
+                  - text: "- Besi Beton Ulir 12mm"
+                - cell "-" [ref=f27e237]
+                - cell "-7.5" [ref=f27e238]
+                - 'cell "Issue Proyek: gedung A (PIC: Andi)" [ref=f27e239]'
+              - row [ref=f27e240]:
+                - cell "06-12-2026" [ref=f27e241]
+                - cell "Putaway Masuk" [ref=f27e242]
+                - cell [ref=f27e243]:
+                  - strong [ref=f27e244]: WHR-GRN-20261206-AE86
+                - cell "WH-UTAMA" [ref=f27e245]
+                - cell [ref=f27e246]:
+                  - strong [ref=f27e247]: MAT-006
+                  - text: "- Pasir Lumajang"
+                - cell "+1.00" [ref=f27e248]
+                - cell "-" [ref=f27e249]
+                - 'cell "GRN: GRN-20261206-AE86 (Backfill otomatis dari GRN (migration_warehouse_whr.sql))" [ref=f27e250]'
+              - row [ref=f27e251]:
+                - cell "04-12-2026" [ref=f27e252]
+                - cell "ISSUE_OUT" [ref=f27e253]
+                - cell [ref=f27e254]:
+                  - strong [ref=f27e255]: ISS-20261204-6A2E
+                - cell "GLOBAL" [ref=f27e256]
+                - cell [ref=f27e257]:
+                  - strong [ref=f27e258]: MAT-001
+                  - text: "- Semen Gresik PCC 40kg"
+                - cell "-" [ref=f27e259]
+                - cell "-30" [ref=f27e260]
+                - 'cell "Issue Proyek: MERR (PIC: Pak Budi)" [ref=f27e261]'

@@ -1,0 +1,122 @@
+- generic [ref=f7e2]:
+  - complementary "Navigasi Modul" [ref=f7e3]:
+    - generic [ref=f7e4]:
+      - generic [ref=f7e5]: 📦
+      - generic [ref=f7e6]:
+        - strong [ref=f7e7]: Smart PO Parser
+        - generic [ref=f7e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f7e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f7e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f7e11]: 🧠
+        - generic [ref=f7e12]: 1. Smart PO & Stock
+        - generic [ref=f7e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f7e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f7e15]: 📥
+        - generic [ref=f7e16]: 2. Penerimaan (GRN)
+      - generic [ref=f7e17]:
+        - link "🏭 3. Warehouse (WHR)" [ref=f7e18] [cursor=pointer]:
+          - /url: warehouse.html
+          - generic [ref=f7e19]: 🏭
+          - generic [ref=f7e20]: 3. Warehouse (WHR)
+        - generic [ref=f7e21]:
+          - link "• Putaway (WHR)" [ref=f7e22] [cursor=pointer]:
+            - /url: warehouse.html#putaway
+            - generic [ref=f7e23]: •
+            - generic [ref=f7e24]: Putaway (WHR)
+          - link "• Master Gudang" [ref=f7e25] [cursor=pointer]:
+            - /url: warehouse.html#master
+            - generic [ref=f7e26]: •
+            - generic [ref=f7e27]: Master Gudang
+          - link "• Transfer Gudang" [ref=f7e28] [cursor=pointer]:
+            - /url: warehouse.html#transfer
+            - generic [ref=f7e29]: •
+            - generic [ref=f7e30]: Transfer Gudang
+          - link "• Stok & Riwayat" [ref=f7e31] [cursor=pointer]:
+            - /url: warehouse.html#stok
+            - generic [ref=f7e32]: •
+            - generic [ref=f7e33]: Stok & Riwayat
+          - link "• Issue Proyek" [ref=f7e34] [cursor=pointer]:
+            - /url: issue.html
+            - generic [ref=f7e35]: •
+            - generic [ref=f7e36]: Issue Proyek
+      - link "💰 4. Finance 8" [ref=f7e37] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f7e38]: 💰
+        - generic [ref=f7e39]: 4. Finance
+        - generic [ref=f7e40]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f7e41] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f7e42]: ⚙️
+        - generic [ref=f7e43]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [ref=f7e45] [cursor=pointer]:
+      - generic [ref=f7e46]: ☀️
+      - generic [ref=f7e47]: Light
+  - main [ref=f7e48]:
+    - generic [ref=f7e49]:
+      - generic [ref=f7e52]:
+        - heading "Warehouse (WHR)" [level=1] [ref=f7e53]
+        - paragraph [ref=f7e54]: Putaway GRN ke gudang, master gudang, transfer antar gudang & stok fisik per gudang (warehouse_stocks)
+      - generic [ref=f7e55]:
+        - generic [ref=f7e56]:
+          - heading "4. Transfer Antar Gudang" [level=2] [ref=f7e57]
+          - generic [ref=f7e58]:
+            - generic [ref=f7e59]:
+              - generic [ref=f7e60]:
+                - generic [ref=f7e61]: Gudang Asal *
+                - combobox "Gudang Asal *" [ref=f7e62]:
+                  - option "-- Pilih Gudang Asal --" [selected]
+                  - option "WH-UTAMA - Gudang Utama"
+                  - option "WH-PROYEK - Gudang Proyek"
+              - generic [ref=f7e63]:
+                - generic [ref=f7e64]: Gudang Tujuan *
+                - combobox "Gudang Tujuan *" [ref=f7e65]:
+                  - option "-- Pilih Gudang Tujuan --" [selected]
+                  - option "WH-UTAMA - Gudang Utama"
+                  - option "WH-PROYEK - Gudang Proyek"
+              - generic [ref=f7e66]:
+                - generic [ref=f7e67]: Tanggal Transfer
+                - textbox "Tanggal Transfer" [ref=f7e68]: 2026-12-08
+              - generic [ref=f7e69]:
+                - generic [ref=f7e70]: PIC Penerima
+                - textbox "PIC Penerima" [ref=f7e71]:
+                  - /placeholder: "cth: Budi Lapangan"
+            - generic [ref=f7e72]: Catatan
+            - textbox "Catatan" [ref=f7e73]:
+              - /placeholder: Catatan transfer (opsional)...
+            - heading "Item yang Ditransfer" [level=3] [ref=f7e74]
+            - table [ref=f7e76]:
+              - rowgroup [ref=f7e77]:
+                - row [ref=f7e78]:
+                  - columnheader "Kode Barang" [ref=f7e79]
+                  - columnheader "Nama Material" [ref=f7e80]
+                  - columnheader "Stok Free Asal" [ref=f7e81]
+                  - columnheader "Qty Transfer *" [ref=f7e82]
+                  - columnheader "Aksi" [ref=f7e83]
+              - rowgroup
+            - button "＋ Tambah Item" [ref=f7e85] [cursor=pointer]
+            - generic [ref=f7e86]:
+              - button "🚚 Proses Transfer" [ref=f7e87] [cursor=pointer]
+              - button "Bersihkan" [ref=f7e88] [cursor=pointer]
+        - generic [ref=f7e89]:
+          - heading "5. Riwayat Transfer Gudang (50 terbaru)" [level=2] [ref=f7e90]
+          - table [ref=f7e92]:
+            - rowgroup [ref=f7e93]:
+              - row [ref=f7e94]:
+                - columnheader "No. Transfer & Tgl" [ref=f7e95]
+                - columnheader "Dari → Ke Gudang" [ref=f7e96]
+                - columnheader "Item Ditransfer" [ref=f7e97]
+                - columnheader "PIC Penerima" [ref=f7e98]
+                - columnheader "Catatan / Status" [ref=f7e99]
+            - rowgroup [ref=f7e100]:
+              - row [ref=f7e101]:
+                - cell [ref=f7e102]:
+                  - strong [ref=f7e103]: TRF-20261208-0001
+                  - text: 08-12-2026
+                - cell [ref=f7e104]:
+                  - text: WH-UTAMA ->
+                  - strong [ref=f7e105]: WH-PROYEK
+                - cell "MAT-001 x 50.00" [ref=f7e106]
+                - cell "Adi" [ref=f7e107]
+                - cell "-" [ref=f7e108]

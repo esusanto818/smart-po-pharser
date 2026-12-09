@@ -1,0 +1,123 @@
+- generic [ref=f1e2]:
+  - complementary "Navigasi Modul" [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - generic [ref=f1e5]: 📦
+      - generic [ref=f1e6]:
+        - strong [ref=f1e7]: Smart PO Parser
+        - generic [ref=f1e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f1e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f1e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f1e11]: 🧠
+        - generic [ref=f1e12]: 1. Smart PO & Stock
+        - generic [ref=f1e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f1e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f1e15]: 📥
+        - generic [ref=f1e16]: 2. Penerimaan (GRN)
+      - generic [ref=f1e17]:
+        - link "🏭 3. Warehouse (WHR)" [ref=f1e18] [cursor=pointer]:
+          - /url: warehouse.html
+          - generic [ref=f1e19]: 🏭
+          - generic [ref=f1e20]: 3. Warehouse (WHR)
+        - generic [ref=f1e21]:
+          - link "• Putaway (WHR)" [ref=f1e22] [cursor=pointer]:
+            - /url: warehouse.html#putaway
+            - generic [ref=f1e23]: •
+            - generic [ref=f1e24]: Putaway (WHR)
+          - link "• Master Gudang" [active] [ref=f1e25] [cursor=pointer]:
+            - /url: warehouse.html#master
+            - generic [ref=f1e26]: •
+            - generic [ref=f1e27]: Master Gudang
+          - link "• Transfer Gudang" [ref=f1e28] [cursor=pointer]:
+            - /url: warehouse.html#transfer
+            - generic [ref=f1e29]: •
+            - generic [ref=f1e30]: Transfer Gudang
+          - link "• Stok & Riwayat" [ref=f1e31] [cursor=pointer]:
+            - /url: warehouse.html#stok
+            - generic [ref=f1e32]: •
+            - generic [ref=f1e33]: Stok & Riwayat
+          - link "• Issue Proyek" [ref=f1e34] [cursor=pointer]:
+            - /url: issue.html
+            - generic [ref=f1e35]: •
+            - generic [ref=f1e36]: Issue Proyek
+      - link "💰 4. Finance 8" [ref=f1e37] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f1e38]: 💰
+        - generic [ref=f1e39]: 4. Finance
+        - generic [ref=f1e40]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f1e41] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f1e42]: ⚙️
+        - generic [ref=f1e43]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [ref=f1e45] [cursor=pointer]:
+      - generic [ref=f1e46]: ☀️
+      - generic [ref=f1e47]: Light
+  - main [ref=f1e48]:
+    - generic [ref=f1e49]:
+      - generic [ref=f1e52]:
+        - heading "Warehouse (WHR)" [level=1] [ref=f1e53]
+        - paragraph [ref=f1e54]: Putaway GRN ke gudang, master gudang, transfer antar gudang & stok fisik per gudang (warehouse_stocks)
+      - generic [ref=f1e92]:
+        - generic [ref=f1e93]:
+          - heading "3. Master Gudang — Tambah / Edit" [level=2] [ref=f1e94]
+          - generic [ref=f1e95]:
+            - generic [ref=f1e96]:
+              - generic [ref=f1e97]:
+                - generic [ref=f1e98]: Kode Gudang * (huruf besar, angka, strip; maks 20 karakter)
+                - textbox "Kode Gudang * (huruf besar, angka, strip; maks 20 karakter)" [ref=f1e99]:
+                  - /placeholder: "cth: WH-UTAMA"
+              - generic [ref=f1e100]:
+                - generic [ref=f1e101]: Nama Gudang *
+                - textbox "Nama Gudang *" [ref=f1e102]:
+                  - /placeholder: "cth: Gudang Utama"
+              - generic [ref=f1e103]:
+                - generic [ref=f1e104]: Lokasi / Alamat
+                - textbox "Lokasi / Alamat" [ref=f1e105]:
+                  - /placeholder: "cth: Kantor Pusat"
+              - generic [ref=f1e106]:
+                - generic [ref=f1e107]: PIC Gudang
+                - textbox "PIC Gudang" [ref=f1e108]:
+                  - /placeholder: "cth: Budi Lapangan"
+              - generic [ref=f1e109]:
+                - generic [ref=f1e110]: Status
+                - combobox "Status" [ref=f1e111]:
+                  - option "Aktif" [selected]
+                  - option "Nonaktif"
+            - generic [ref=f1e112]:
+              - button "💾 Simpan Gudang" [ref=f1e113] [cursor=pointer]
+              - button "Bersihkan" [ref=f1e114] [cursor=pointer]
+        - generic [ref=f1e115]:
+          - heading "Daftar Semua Gudang (aktif & nonaktif)" [level=2] [ref=f1e116]
+          - button "Refresh Data" [ref=f1e118] [cursor=pointer]
+          - paragraph [ref=f1e119]: Gudang nonaktif tidak bisa dipakai sebagai tujuan putaway/transfer. Gudang aktif terakhir tidak bisa dinonaktifkan.
+          - table [ref=f1e121]:
+            - rowgroup [ref=f1e122]:
+              - row [ref=f1e123]:
+                - columnheader "Kode" [ref=f1e124]
+                - columnheader "Nama Gudang" [ref=f1e125]
+                - columnheader "Lokasi" [ref=f1e126]
+                - columnheader "PIC" [ref=f1e127]
+                - columnheader "Status" [ref=f1e128]
+                - columnheader "Aksi" [ref=f1e129]
+            - rowgroup [ref=f1e130]:
+              - row [ref=f1e131]:
+                - cell [ref=f1e132]:
+                  - strong [ref=f1e133]: WH-UTAMA
+                - cell "Gudang Utama" [ref=f1e134]
+                - cell "Kantor Pusat" [ref=f1e135]
+                - cell "-" [ref=f1e136]
+                - cell "Aktif" [ref=f1e137]
+                - cell [ref=f1e138]:
+                  - button "Edit" [ref=f1e139] [cursor=pointer]
+                  - button "Nonaktifkan" [ref=f1e140] [cursor=pointer]
+              - row [ref=f1e141]:
+                - cell [ref=f1e142]:
+                  - strong [ref=f1e143]: WH-PROYEK
+                - cell "Gudang Proyek" [ref=f1e144]
+                - cell "Lapangan" [ref=f1e145]
+                - cell "-" [ref=f1e146]
+                - cell "Aktif" [ref=f1e147]
+                - cell [ref=f1e148]:
+                  - button "Edit" [ref=f1e149] [cursor=pointer]
+                  - button "Nonaktifkan" [ref=f1e150] [cursor=pointer]

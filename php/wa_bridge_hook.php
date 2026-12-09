@@ -8,12 +8,12 @@ $media  = trim($argv[3] ?? '');
 if ($sender === '') { echo "BYPASS\n"; exit(0); }
 
 $pdo = getDbConnection();
-$uStmt = $pdo->prepare("SELECT phone_number, full_name, role, approval_level FROM wa_users WHERE phone_number = :p");
+$uStmt = $pdo->prepare("SELECT phone_number, full_name, role, COALESCE(is_active, TRUE) AS is_active FROM wa_users WHERE phone_number = :p");
 $uStmt->execute([':p' => $sender]);
 $user = $uStmt->fetch(PDO::FETCH_ASSOC);
-if (!$user) { echo "BYPASS\n"; exit(0); }
+if (!$user || empty($user['is_active'])) { echo "BYPASS\n"; exit(0); }
 
-if ($user['role'] === 'APPROVER' && (int)$user['approval_level'] >= 1 && $media === '') {
+if (in_array(strtoupper($user['role']), ['APPROVER', 'SUPERVISOR', 'DIREKTUR'], true) && $media === '') {
     $cleanCmd = strtoupper(preg_replace('/\s+/', ' ', $body));
     if (preg_match('/^(1|2|YA|YES|ACC|OK|SETUJU|TIDAK|NO|REJECT|BATAL|TOLAK|LIST|LIST APPROVAL|CEK DRAF)(\s+(DRAF-)?[A-Z0-9]+)?$/', $cleanCmd)) {
         $parts = explode(' ', $cleanCmd);
@@ -26,6 +26,19 @@ if ($user['role'] === 'APPROVER' && (int)$user['approval_level'] >= 1 && $media 
         exit(0);
     }
 }
+// Fast-path cek stok Smart-PO (#po atau default tanpa #rab) -> 0 token, verbatim format
+if ($media === '' && !preg_match('/#rab\b/i', $body)) {
+    $cleanStockCmd = trim(preg_replace('/#po\b/i', '', $body));
+    if (preg_match('/^(cek\s+stok|stok|stock|cek\s+gudang|info\s+stok)(\s+(.+))?$/i', $cleanStockCmd, $m)) {
+        $filter = trim($m[3] ?? '');
+        $out = trim(shell_exec(sprintf('php %s status %s 2>&1', escapeshellarg(__DIR__ . '/wa_bridge.php'), escapeshellarg($filter))) ?? '');
+        if ($out !== '') {
+            echo "HANDLED\n" . $out . "\n";
+            exit(0);
+        }
+    }
+}
+
 if ($media !== '' && file_exists($media)) {
     $cfgRows = $pdo->query("SELECT setting_key, setting_value FROM ai_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
     $apiUrl = rtrim($cfgRows['ai_api_url'] ?? 'https://nvidia.com', '/');
@@ -55,8 +68,38 @@ if ($media !== '' && file_exists($media)) {
     if ($httpCode !== 200 || !$resp) { echo "BYPASS\n"; exit(0); }
 
     $rawText = json_decode($resp, true)['choices'][0]['message']['content'] ?? '';
-    if (preg_match('/\{.*\}/s', $rawText, $m)) $rawText = $m[0];
-    $parsed = json_decode(trim($rawText), true);
+
+    /**
+     * Parse JSON yang robust: handle markdown block (```json) dan variasi key
+     */
+    function parseAiJsonRobust($content) {
+        if ($content === null || $content === '') {
+            return null;
+        }
+
+        // Hapus markdown code block jika ada (```json atau ``` )
+        $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
+        $content = preg_replace('/\s*```$/', '', $content);
+        $content = trim($content);
+
+        // Coba parse langsung
+        $decoded = json_decode($content, true);
+        if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
+            return $decoded;
+        }
+
+        // Jika gagal, coba ekstrak JSON dari teks
+        if (preg_match('/\{[\s\S]*?\}/', $content, $matches)) {
+            $decoded = json_decode($matches[0], true);
+            if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
+                return $decoded;
+            }
+        }
+
+        return null;
+    }
+
+    $parsed = parseAiJsonRobust($rawText);
     if (!is_array($parsed) || empty($parsed['items'])) { echo "BYPASS\n"; exit(0); }
 
     $noSj = trim((string)($parsed['no_sj'] ?? ''));
@@ -131,7 +174,7 @@ if ($media !== '' && file_exists($media)) {
     $pdo->prepare("INSERT INTO wa_pending_approvals (draft_code, request_type, requester_phone, status, current_level, max_level, payload_json, created_at) VALUES (:c, 'GRN', :r, 'PENDING_L1', 1, 1, :p, NOW())")
         ->execute([':c' => $draftCode, ':r' => $sender, ':p' => json_encode($payload, JSON_UNESCAPED_UNICODE)]);
 
-    $spv = $pdo->query("SELECT phone_number FROM wa_users WHERE role = 'APPROVER' AND approval_level = 1 ORDER BY phone_number LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $spv = $pdo->query("SELECT phone_number FROM wa_users WHERE UPPER(role) IN ('SUPERVISOR', 'APPROVER', 'DIREKTUR') AND COALESCE(is_active, TRUE) = TRUE ORDER BY CASE UPPER(role) WHEN 'SUPERVISOR' THEN 1 WHEN 'APPROVER' THEN 2 ELSE 3 END, phone_number LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     $itemLines = []; $summary = [];
     foreach ($matchedItems as $idx => $mi) {
         $n = $idx + 1;

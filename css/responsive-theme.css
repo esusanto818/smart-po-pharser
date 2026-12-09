@@ -301,6 +301,14 @@ tbody tr:hover {
 .text-center { text-align: center; }
 .text-right { text-align: right; }
 
+/* Standar alignment kolom tabel & modal detail (lihat docs/TABLE_ALIGNMENT_STANDARD.md):
+   - kolom teks (Kode, Nama, Proyek, Vendor, No. PO, Tanggal, Metode, Catatan, Status, dst.)
+     memakai .text-left  -> rata kiri
+   - kolom angka/kuantitas/nominal/persentase (Stok, Alokasi, Qty, Harga, Total, Sisa, dst.)
+     memakai .num-right  -> rata kanan, sehingga judul kolom lurus dengan digit paling kanan */
+.text-left { text-align: left; }
+.num-right { text-align: right; }
+
 /* Raw JSON Output */
 pre.json-output {
   max-width: 100%;

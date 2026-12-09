@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warehouse Putaway (WHR) - Smart PO Parser</title>
+  <link rel="stylesheet" href="css/responsive-theme.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/alloc-modal.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="app-layout">
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar" aria-label="Navigasi Modul">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">📦</span>
+        <div>
+          <strong>Smart PO Parser</strong>
+          <small>AI Integrator — Gudang &amp; Keuangan</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav" aria-label="Navigasi Modul">
+        <a href="index.html" data-page="index" data-label="1. Smart PO &amp; Stock"><span class="nav-icon">🧠</span><span class="nav-label">1. Smart PO &amp; Stock</span><span class="nav-badge" data-badge="low_stock" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="grn.html" data-page="grn" data-label="2. Penerimaan (GRN)"><span class="nav-icon">📥</span><span class="nav-label">2. Penerimaan (GRN)</span><span class="nav-badge" data-badge="po_waiting_grn" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <div class="nav-group" data-group="warehouse">
+          <a href="warehouse.html" data-page="warehouse" data-label="3. Warehouse (WHR)"><span class="nav-icon">🏭</span><span class="nav-label">3. Warehouse (WHR)</span><span class="nav-badge" data-badge="pending_putaway" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+          <div class="nav-submenu">
+            <a href="warehouse.html#stok" data-page="warehouse" data-subtab="stok" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Stok &amp; Riwayat</span></a>
+            <a href="warehouse.html#putaway" data-page="warehouse" data-subtab="putaway" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Putaway (WHR)</span></a>
+            <a href="warehouse.html#master" data-page="warehouse" data-subtab="master" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Master Gudang</span></a>
+            <a href="warehouse.html#transfer" data-page="warehouse" data-subtab="transfer" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Transfer Gudang</span></a>
+            <a href="issue.html" data-page="issue" data-subtab="issue" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Issue Proyek</span></a>
+          </div>
+        </div>
+        <a href="finance.html" data-page="finance" data-label="4. Finance"><span class="nav-icon">💰</span><span class="nav-label">4. Finance</span><span class="nav-badge" data-badge="unpaid_invoices" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="setting.html" data-page="setting" data-label="5. Pengaturan"><span class="nav-icon">⚙️</span><span class="nav-label">5. Pengaturan</span><span class="nav-badge" data-badge="pending_approvals" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+      </nav>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="theme-toggle sidebar-theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <main class="main-content">
+      <button type="button" class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰ Menu Navigasi</button>
+      <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-titles">
+          <h1>Warehouse (WHR)</h1>
+          <p>Putaway GRN ke gudang, master gudang, transfer antar gudang &amp; stok fisik per gudang (warehouse_stocks)</p>
+        </div>
+      </div>
+    </header>
+
+    <div id="tab-putaway" class="tab-panel">
+    <section class="card">
+      <h2>1. Antrean Putaway — GRN berstatus PENDING_WH</h2>
+      <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
+        <button type="button" id="btnRefreshWhr" class="btn btn-secondary">Refresh Data</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">No. GRN &amp; Tgl</th>
+              <th class="text-left">Ref PO &amp; SJ</th>
+              <th class="text-left">Item Diterima</th>
+              <th class="text-left">Gudang Tujuan</th>
+              <th class="text-left">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="whrPendingBody">
+            <tr><td colspan="5" class="text-center">Memuat antrean putaway...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="whrStatusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Riwayat Putaway (Warehouse Receipt)</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">No. WHR &amp; Tgl</th>
+              <th class="text-left">Ref GRN &amp; PO</th>
+              <th class="text-left">Gudang</th>
+              <th class="text-left">Item Masuk</th>
+              <th class="text-left">Penerima / Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="whrHistoryBody">
+            <tr><td colspan="5" class="text-center">Memuat riwayat putaway...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <!-- ================= TAB 2: MASTER GUDANG ================= -->
+    <div id="tab-master" class="tab-panel" hidden>
+    <section class="card">
+      <h2>3. Master Gudang — Tambah / Edit</h2>
+      <form id="formWarehouse" autocomplete="off">
+        <input type="hidden" id="whId">
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="whKode">Kode Gudang * (huruf besar, angka, strip; maks 20 karakter)</label>
+            <input type="text" id="whKode" maxlength="20" placeholder="cth: WH-UTAMA" required>
+          </div>
+          <div>
+            <label class="field-label" for="whNama">Nama Gudang *</label>
+            <input type="text" id="whNama" maxlength="100" placeholder="cth: Gudang Utama" required>
+          </div>
+          <div>
+            <label class="field-label" for="whLokasi">Lokasi / Alamat</label>
+            <input type="text" id="whLokasi" maxlength="150" placeholder="cth: Kantor Pusat">
+          </div>
+          <div>
+            <label class="field-label" for="whPic">PIC Gudang</label>
+            <input type="text" id="whPic" maxlength="100" placeholder="cth: Budi Lapangan">
+          </div>
+          <div>
+            <label class="field-label" for="whActive">Status</label>
+            <select id="whActive">
+              <option value="1">Aktif</option>
+              <option value="0">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:0;">
+          <button type="submit" class="btn btn-primary" id="btnSaveWh">💾 Simpan Gudang</button>
+          <button type="button" class="btn btn-secondary" id="btnResetWh">Bersihkan</button>
+        </div>
+      </form>
+      <div id="masterWhStatusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>Daftar Semua Gudang (aktif &amp; nonaktif)</h2>
+      <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
+        <button type="button" id="btnRefreshMaster" class="btn btn-secondary">Refresh Data</button>
+      </div>
+      <p style="margin:-6px 0 10px;font-size:.85rem;color:#64748b;">Gudang nonaktif tidak bisa dipakai sebagai tujuan putaway/transfer. Gudang aktif terakhir tidak bisa dinonaktifkan.</p>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">Kode</th>
+              <th class="text-left">Nama Gudang</th>
+              <th class="text-left">Lokasi</th>
+              <th class="text-left">PIC</th>
+              <th class="text-left">Status</th>
+              <th class="text-left">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="masterWhBody">
+            <tr><td colspan="6" class="text-center">Memuat daftar gudang...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <!-- ================= TAB 3: TRANSFER GUDANG ================= -->
+    <div id="tab-transfer" class="tab-panel" hidden>
+    <section class="card">
+      <h2>4. Transfer Antar Gudang</h2>
+      <form id="formTransfer" autocomplete="off">
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="trFrom">Gudang Asal *</label>
+            <select id="trFrom" required></select>
+          </div>
+          <div>
+            <label class="field-label" for="trTo">Gudang Tujuan *</label>
+            <select id="trTo" required></select>
+          </div>
+          <div>
+            <label class="field-label" for="trTanggal">Tanggal Transfer</label>
+            <input type="date" id="trTanggal">
+          </div>
+          <div>
+            <label class="field-label" for="trPic">PIC Penerima</label>
+            <input type="text" id="trPic" maxlength="100" placeholder="cth: Budi Lapangan">
+          </div>
+        </div>
+        <label class="field-label" for="trCatatan">Catatan</label>
+        <textarea id="trCatatan" placeholder="Catatan transfer (opsional)..."></textarea>
+
+        <h3 style="margin:18px 0 10px;font-size:1rem;">Item yang Ditransfer</h3>
+        <div class="table-responsive">
+          <table id="trItemsTable">
+            <thead>
+              <tr>
+                <th class="text-left">Kode Barang</th>
+                <th class="text-left">Nama Material</th>
+                <th class="num-right">Stok Free Asal</th>
+                <th class="num-right">Qty Transfer *</th>
+                <th class="text-left">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="trItemsBody"></tbody>
+          </table>
+        </div>
+        <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddTrItem">＋ Tambah Item</button>
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success" id="btnSubmitTransfer">🚚 Proses Transfer</button>
+          <button type="button" class="btn btn-secondary" id="btnResetTransfer">Bersihkan</button>
+        </div>
+      </form>
+      <div id="transferStatusBox" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>5. Riwayat Transfer Gudang (50 terbaru)</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">No. Transfer &amp; Tgl</th>
+              <th class="text-left">Dari → Ke Gudang</th>
+              <th class="text-left">Item Ditransfer</th>
+              <th class="text-left">PIC Penerima</th>
+              <th class="text-left">Catatan / Status</th>
+            </tr>
+          </thead>
+          <tbody id="transferHistoryBody">
+            <tr><td colspan="5" class="text-center">Memuat riwayat transfer...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <!-- ================= TAB 4: STOK & RIWAYAT ================= -->
+    <div id="tab-stok" class="tab-panel" hidden>
+    <section class="card">
+      <h2>6. Stok per Gudang (warehouse_stocks)</h2>
+      <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
+        <button type="button" id="btnRefreshStok" class="btn btn-secondary">Refresh Data</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">Gudang</th>
+              <th class="text-left">Kode</th>
+              <th class="text-left">Material</th>
+              <th class="num-right">Stok Fisik</th>
+              <th class="num-right">Alokasi</th>
+              <th class="num-right">Stok Free</th>
+            </tr>
+          </thead>
+          <tbody id="whrStockBody">
+            <tr><td colspan="6" class="text-center">Memuat stok per gudang...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>7. Riwayat Mutasi Stok Gudang (100 terbaru)</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">Tanggal</th>
+              <th class="text-left">Jenis Mutasi</th>
+              <th class="text-left">No. Referensi</th>
+              <th class="text-left">Gudang</th>
+              <th class="text-left">Material</th>
+              <th class="num-right">Masuk (+)</th>
+              <th class="num-right">Keluar (-)</th>
+              <th class="text-left">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="whrMutasiBody">
+            <tr><td colspan="8" class="text-center">Memuat riwayat mutasi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    </div>
+      </div>
+    </main>
+  </div>
+  <script src="js/sidebar.js"></script>
+  <script src="js/warehouse.js"></script>
+</body>
+</html>

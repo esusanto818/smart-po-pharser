@@ -1,0 +1,336 @@
+/* ============================================================
+   sidebar.css — Left Sidebar Menu (shared module)
+   Dipakai bersama oleh seluruh halaman:
+   index.html, grn.html, issue.html, finance.html, setting.html
+
+   - Layout: .app-shell (flex) berisi .sidebar fixed di kiri
+     dan .main-content di kanan.
+   - Warna mengikuti variabel tema dari css/responsive-theme.css
+     (:root = dark) & css/theme.css (html[data-theme="light"]),
+     sehingga sidebar otomatis ikut tema aktif.
+   - Badge indikator real-time: .nav-badge diisi oleh js/sidebar.js
+     dari endpoint php/get_sidebar_badges.php (kosong = disembunyikan).
+   - Tombol toggle tema (dari js/theme.js) ditempatkan di
+     .sidebar-footer (bagian bawah sidebar).
+   ============================================================ */
+
+body.app-layout {
+  padding: 0;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 264px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-logo {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.sidebar-brand strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.sidebar-brand small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.sidebar-nav {
+  flex: 1;
+  /* overflow visible agar tooltip hover (.nav-tooltip) tidak terpotong;
+     dengan 5 menu, scroll tidak diperlukan pada tinggi layar wajar */
+  overflow: visible;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-nav a {
+  position: relative; /* anchor untuk penempatan .nav-tooltip */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-nav a:hover {
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.sidebar-nav a.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+/* ---------- Submenu (selalu terbuka / expanded) ----------
+   Dipakai grup "3. Warehouse (WHR)": daftar submenu selalu
+   tampil di bawah parent dengan indent + garis vertikal kiri. */
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px 14px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-color);
+}
+
+.nav-sublink {
+  padding: 7px 10px !important;
+  font-size: 0.83rem !important;
+  font-weight: 500 !important;
+  border-radius: 6px;
+}
+
+.nav-sublink .nav-sub-bullet {
+  color: var(--text-secondary);
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.nav-sublink:hover .nav-sub-bullet,
+.nav-sublink.active .nav-sub-bullet {
+  color: inherit;
+}
+
+.nav-sublink.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+/* Parent grup ikut menyala saat anak aktif (tanda hirarki) */
+.nav-group:has(.nav-sublink.active) > a[data-page] {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.nav-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Badge indikator real-time (diisi via js/sidebar.js) */
+.nav-badge {
+  flex: 0 0 auto;
+  min-width: 22px;
+  text-align: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.sidebar-nav a.active .nav-badge {
+  background: #ffffff;
+  color: var(--accent-primary);
+}
+
+/* ---------- Hover tooltip informatif (diisi oleh js/sidebar.js) ----------
+   Muncul saat kursor diarahkan ke item menu (atau fokus keyboard),
+   menjelaskan arti angka badge, mis. "8 PO memiliki sisa tagihan belum lunas".
+   Tampil di sebelah kanan sidebar pada layar lebar; pada layar kecil
+   (sidebar off-canvas) tampil sebagai kartu di bawah item menu. */
+.nav-tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  min-width: 220px;
+  max-width: 300px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 120;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+}
+
+.nav-tooltip::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: var(--bg-surface-alt);
+  border-left: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-nav a:hover .nav-tooltip,
+.sidebar-nav a:focus-visible .nav-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ---------- Footer sidebar: tombol tema di bagian bawah ---------- */
+.sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.sidebar-theme-toggle {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- Konten utama ---------- */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  margin-left: 264px;
+  padding: 16px;
+}
+
+.main-content .container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Tombol buka sidebar (hanya tampil di layar kecil) */
+.sidebar-mobile-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.sidebar-mobile-toggle:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* Overlay saat sidebar terbuka di mobile */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.55);
+  z-index: 90;
+}
+
+/* ---------- Responsif: sidebar menjadi off-canvas ---------- */
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(2, 6, 23, 0.45);
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .sidebar-mobile-toggle {
+    display: inline-flex;
+  }
+
+  /* Pada layar kecil, tooltip tampil sebagai kartu di bawah item menu
+     (bukan di luar sidebar yang sedang off-canvas) */
+  .nav-tooltip {
+    left: 12px;
+    right: 12px;
+    top: calc(100% + 6px);
+    min-width: 0;
+    max-width: none;
+    transform: translateY(-4px);
+  }
+
+  .nav-tooltip::before {
+    left: 18px;
+    top: -6px;
+    transform: rotate(135deg);
+    border-left: none;
+    border-bottom: none;
+    border-top: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+  }
+
+  .sidebar-nav a:hover .nav-tooltip,
+  .sidebar-nav a:focus-visible .nav-tooltip {
+    transform: translateY(0);
+  }
+}

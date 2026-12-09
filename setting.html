@@ -6,30 +6,56 @@
   <title>Pengaturan AI Dinamis, WA Approval & Privacy Guard - Step 6 AI Integrator</title>
   <link rel="stylesheet" href="css/responsive-theme.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/sidebar.css">
   <script src="js/theme.js"></script>
 </head>
-<body>
-  <div class="container">
+<body class="app-layout">
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar" aria-label="Navigasi Modul">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">📦</span>
+        <div>
+          <strong>Smart PO Parser</strong>
+          <small>AI Integrator — Gudang &amp; Keuangan</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav" aria-label="Navigasi Modul">
+        <a href="index.html" data-page="index" data-label="1. Smart PO &amp; Stock"><span class="nav-icon">🧠</span><span class="nav-label">1. Smart PO &amp; Stock</span><span class="nav-badge" data-badge="low_stock" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="grn.html" data-page="grn" data-label="2. Penerimaan (GRN)"><span class="nav-icon">📥</span><span class="nav-label">2. Penerimaan (GRN)</span><span class="nav-badge" data-badge="po_waiting_grn" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <div class="nav-group" data-group="warehouse">
+          <a href="warehouse.html" data-page="warehouse" data-label="3. Warehouse (WHR)"><span class="nav-icon">🏭</span><span class="nav-label">3. Warehouse (WHR)</span><span class="nav-badge" data-badge="pending_putaway" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+          <div class="nav-submenu">
+            <a href="warehouse.html#stok" data-page="warehouse" data-subtab="stok" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Stok &amp; Riwayat</span></a>
+            <a href="warehouse.html#putaway" data-page="warehouse" data-subtab="putaway" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Putaway (WHR)</span></a>
+            <a href="warehouse.html#master" data-page="warehouse" data-subtab="master" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Master Gudang</span></a>
+            <a href="warehouse.html#transfer" data-page="warehouse" data-subtab="transfer" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Transfer Gudang</span></a>
+            <a href="issue.html" data-page="issue" data-subtab="issue" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Issue Proyek</span></a>
+          </div>
+        </div>
+        <a href="finance.html" data-page="finance" data-label="4. Finance"><span class="nav-icon">💰</span><span class="nav-label">4. Finance</span><span class="nav-badge" data-badge="unpaid_invoices" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="setting.html" data-page="setting" data-label="5. Pengaturan"><span class="nav-icon">⚙️</span><span class="nav-label">5. Pengaturan</span><span class="nav-badge" data-badge="pending_approvals" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+      </nav>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="theme-toggle sidebar-theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <main class="main-content">
+      <button type="button" class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰ Menu Navigasi</button>
+      <div class="container">
     <header class="app-header">
       <div class="header-top">
         <div class="header-titles">
           <h1>Pengaturan AI, Approval WhatsApp &amp; Privacy Guard</h1>
           <p>Konfigurasi endpoint LLM, manajemen user &amp; matriks approval WA dinamis, masking entitas sensitif, dan pemantauan token</p>
         </div>
-        <button type="button" class="theme-toggle" aria-label="Ganti tema gelap / terang" aria-pressed="false">
-          <span class="theme-toggle-icon">☀️</span>
-          <span class="theme-toggle-label">Light</span>
-        </button>
       </div>
     </header>
-
-    <nav class="nav-tabs" aria-label="Navigasi Modul">
-      <a href="index.html">1. Smart PO &amp; Stock</a>
-      <a href="grn.html">2. Penerimaan Barang (GRN)</a>
-      <a href="issue.html">3. Pengeluaran Proyek (Issue)</a>
-      <a href="finance.html">4. Finance</a>
-      <a href="setting.html" class="active">5. Pengaturan</a>
-    </nav>
 
     <section class="card">
       <h2>1. Konfigurasi Provider &amp; Model AI</h2>
@@ -61,8 +87,8 @@
         <table>
           <thead>
             <tr>
-              <th>Teks Asli</th>
-              <th>Token Pengganti</th>
+              <th class="text-left">Teks Asli</th>
+              <th class="text-left">Token Pengganti</th>
             </tr>
           </thead>
           <tbody id="maskTableBody">
@@ -108,11 +134,11 @@
         <table>
           <thead>
             <tr>
-              <th>Nomor HP</th>
-              <th>Nama</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Aksi</th>
+              <th class="text-left">Nomor HP</th>
+              <th class="text-left">Nama</th>
+              <th class="text-left">Role</th>
+              <th class="text-left">Status</th>
+              <th class="text-left">Aksi</th>
             </tr>
           </thead>
           <tbody id="waUsersTableBody">
@@ -177,14 +203,14 @@
         <table>
           <thead>
             <tr>
-              <th>Tipe</th>
-              <th>Deskripsi</th>
-              <th>Level</th>
-              <th>Batas L2 (Rp)</th>
-              <th>L1 Role</th>
-              <th>L2 Role</th>
-              <th>Status</th>
-              <th>Aksi</th>
+              <th class="text-left">Tipe</th>
+              <th class="text-left">Deskripsi</th>
+              <th class="text-left">Level</th>
+              <th class="num-right">Batas L2 (Rp)</th>
+              <th class="text-left">L1 Role</th>
+              <th class="text-left">L2 Role</th>
+              <th class="text-left">Status</th>
+              <th class="text-left">Aksi</th>
             </tr>
           </thead>
           <tbody id="waRulesTableBody">
@@ -201,11 +227,11 @@
         <table>
           <thead>
             <tr>
-              <th>Waktu</th>
-              <th>Modul</th>
-              <th>Model</th>
-              <th>Token</th>
-              <th>Masked</th>
+              <th class="text-left">Waktu</th>
+              <th class="text-left">Modul</th>
+              <th class="text-left">Model</th>
+              <th class="num-right">Token</th>
+              <th class="text-left">Masked</th>
             </tr>
           </thead>
           <tbody id="logsTableBody">
@@ -214,7 +240,10 @@
         </table>
       </div>
     </section>
+      </div>
+    </main>
   </div>
+  <script src="js/sidebar.js"></script>
   <script src="js/setting.js"></script>
 </body>
 </html>

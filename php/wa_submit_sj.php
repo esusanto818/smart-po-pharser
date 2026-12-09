@@ -22,15 +22,15 @@ if ($reqPhone === '' || $noSj === '' || $qtyTerima <= 0) {
 $pdo = getDbConnection();
 
 // 1. Cek requester di wa_users
-$uStmt = $pdo->prepare("SELECT phone_number, full_name, role FROM wa_users WHERE phone_number = :p");
+$uStmt = $pdo->prepare("SELECT phone_number, full_name, role, COALESCE(is_active, TRUE) AS is_active FROM wa_users WHERE phone_number = :p");
 $uStmt->execute([':p' => $reqPhone]);
 $reqUser = $uStmt->fetch(PDO::FETCH_ASSOC);
-if (!$reqUser) {
+if (!$reqUser || empty($reqUser['is_active'])) {
     echo "DITOLAK: Nomor $reqPhone belum terdaftar di wa_users.\n";
     exit(1);
 }
 
-// 2. Cek duplikasi SJ di goods_receipts & wa_pending_approvals
+// 2. Cek duplikasi SJ presisi di goods_receipts & wa_pending_approvals (AUD-WA-03)
 $dupGrn = $pdo->prepare("SELECT no_grn FROM goods_receipts WHERE LOWER(TRIM(no_surat_jalan)) = LOWER(TRIM(:sj)) LIMIT 1");
 $dupGrn->execute([':sj' => $noSj]);
 if ($g = $dupGrn->fetch(PDO::FETCH_ASSOC)) {
@@ -38,14 +38,19 @@ if ($g = $dupGrn->fetch(PDO::FETCH_ASSOC)) {
     exit(1);
 }
 
-$dupDraft = $pdo->prepare("SELECT draft_code FROM wa_pending_approvals WHERE status IN ('PENDING','PENDING_L1') AND payload_json::text ILIKE :sj LIMIT 1");
-$dupDraft->execute([':sj' => '%' . $noSj . '%']);
+$dupDraft = $pdo->prepare("
+    SELECT draft_code FROM wa_pending_approvals
+    WHERE status IN ('PENDING','PENDING_L1')
+      AND LOWER(TRIM(payload_json::jsonb->>'no_surat_jalan')) = LOWER(TRIM(:sj))
+    LIMIT 1
+");
+$dupDraft->execute([':sj' => $noSj]);
 if ($d = $dupDraft->fetch(PDO::FETCH_ASSOC)) {
     echo "DUPLIKAT_DRAF: Surat Jalan $noSj sudah diajukan pada kode {$d['draft_code']} dan sedang menunggu SPV.\n";
     exit(0);
 }
 
-// 3. Auto-match PO aktif (RELEASED / PARTIAL) secara FIFO
+// 3. Auto-match PO aktif (RELEASED / PARTIAL) secara FIFO dengan filter gabungan (AUD-WA-01)
 $sql = "
     SELECT po.id AS po_id, po.no_po, po.nama_proyek, po.nama_vendor,
            poi.kode_barang, mm.nama_barang, mm.satuan, poi.qty AS qty_po,
@@ -64,7 +69,8 @@ $params = [];
 if ($noPoInput !== '' && $noPoInput !== '-' && $noPoInput !== 'NONE') {
     $sql .= " AND UPPER(TRIM(po.no_po)) = :nopo";
     $params[':nopo'] = $noPoInput;
-} elseif ($itemQuery !== '') {
+}
+if ($itemQuery !== '' && strtoupper($itemQuery) !== 'NONE') {
     $sql .= " AND (mm.nama_barang ILIKE :item OR poi.kode_barang ILIKE :item)";
     $params[':item'] = '%' . $itemQuery . '%';
 }
@@ -139,8 +145,8 @@ $ins->execute([
     ':payload' => json_encode($payload, JSON_UNESCAPED_UNICODE)
 ]);
 
-// 6. Kirim notifikasi WhatsApp otomatis ke SPV (approval_level = 1)
-$spvStmt = $pdo->query("SELECT phone_number, full_name FROM wa_users WHERE role = 'APPROVER' AND approval_level = 1 ORDER BY phone_number LIMIT 1");
+// 6. Kirim notifikasi WhatsApp non-blocking ke SPV (AUD-WA-05)
+$spvStmt = $pdo->query("SELECT phone_number, full_name FROM wa_users WHERE UPPER(role) IN ('SUPERVISOR', 'APPROVER', 'DIREKTUR') AND COALESCE(is_active, TRUE) = TRUE ORDER BY CASE UPPER(role) WHEN 'SUPERVISOR' THEN 1 WHEN 'APPROVER' THEN 2 ELSE 3 END, phone_number LIMIT 1");
 $spv = $spvStmt->fetch(PDO::FETCH_ASSOC);
 
 if ($spv) {
@@ -159,7 +165,7 @@ if ($spv) {
             . "(Atau: 1 {$draftCode} / 2 {$draftCode})";
 
     $hermesBin = '/home/myadmin/.npm-global/bin/hermes';
-    exec(sprintf('%s send --to %s %s', $hermesBin, escapeshellarg("whatsapp:$spvPhone"), escapeshellarg($msgSpv)));
+    exec(sprintf('%s send --to %s %s > /dev/null 2>&1 &', $hermesBin, escapeshellarg("whatsapp:$spvPhone"), escapeshellarg($msgSpv)));
     echo "OK_SUBMITTED: Draf {$draftCode} tersimpan dan notifikasi persetujuan telah dikirim ke SPV ({$spvPhone}).\n";
 } else {
     echo "WARNING: Draf {$draftCode} tersimpan, namun tidak ada APPROVER level 1 di wa_users.\n";

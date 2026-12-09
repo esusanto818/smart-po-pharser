@@ -80,12 +80,12 @@
       const allocRowsHtml = (data.allocations && data.allocations.length > 0)
         ? data.allocations.map(a => `
             <tr>
-              <td class="alloc-cell-kode">${esc(a.no_alokasi)}</td>
-              <td class="alloc-cell-proyek">${esc(a.nama_proyek)}</td>
-              <td class="alloc-cell-qty">${parseFloat(a.qty).toFixed(2)} ${esc(a.satuan || m.satuan)}</td>
-              <td class="alloc-cell-date">${esc((a.created_at || "").slice(0, 16))}</td>
+              <td class="text-left alloc-cell-kode">${esc(a.no_alokasi)}</td>
+              <td class="text-left alloc-cell-proyek">${esc(a.nama_proyek)}</td>
+              <td class="num-right alloc-cell-qty">${parseFloat(a.qty).toFixed(2)} ${esc(a.satuan || m.satuan)}</td>
+              <td class="text-left alloc-cell-date">${esc((a.created_at || "").slice(0, 16))}</td>
             </tr>`).join("")
-        : `<tr><td colspan="4" class="alloc-cell-empty">Belum ada alokasi proyek terkunci (100% Stok Free).</td></tr>`;
+        : `<tr><td colspan="4" class="text-center alloc-cell-empty">Belum ada alokasi proyek terkunci (100% Stok Free).</td></tr>`;
 
       // Referensi kuota RAB proyek
       const rabHtml = (data.rab && data.rab.length > 0)
@@ -120,10 +120,10 @@
           <table>
             <thead>
               <tr>
-                <th>No. Alokasi</th>
-                <th>Proyek</th>
-                <th class="alloc-th-qty">Qty Alokasi</th>
-                <th>Tanggal</th>
+                <th class="text-left">No. Alokasi</th>
+                <th class="text-left">Proyek</th>
+                <th class="num-right">Qty Alokasi</th>
+                <th class="text-left">Tanggal</th>
               </tr>
             </thead>
             <tbody>${allocRowsHtml}</tbody>

@@ -230,6 +230,22 @@ pre {
     background-color: #fee2e2;
     color: #991b1b;
 }
+
+.badge-invalid {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.badge-melebihi-sisa {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Row styling for invalid items */
+.row-invalid {
+    background-color: rgba(220, 38, 38, 0.05);
+}
+
 .advisor-box {
     margin-bottom: 16px;
     padding: 14px;

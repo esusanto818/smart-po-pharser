@@ -1,0 +1,122 @@
+- generic [ref=e2]:
+  - complementary "Navigasi Modul" [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: 📦
+      - generic [ref=e6]:
+        - strong [ref=e7]: Smart PO Parser
+        - generic [ref=e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=e9]:
+      - link "🧠 1. Smart PO & Stock" [ref=e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e11]: 🧠
+        - generic [ref=e12]: 1. Smart PO & Stock
+      - link "📥 2. Penerimaan (GRN)" [ref=e13] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=e14]: 📥
+        - generic [ref=e15]: 2. Penerimaan (GRN)
+      - link "📤 3. Issue Proyek" [ref=e16] [cursor=pointer]:
+        - /url: issue.html
+        - generic [ref=e17]: 📤
+        - generic [ref=e18]: 3. Issue Proyek
+      - link "💰 4. Finance" [ref=e19] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=e20]: 💰
+        - generic [ref=e21]: 4. Finance
+      - link "⚙️ 5. Pengaturan" [ref=e22] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=e23]: ⚙️
+        - generic [ref=e24]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [ref=e26] [cursor=pointer]:
+      - generic [ref=e27]: ☀️
+      - generic [ref=e28]: Light
+  - main [ref=e29]:
+    - generic [ref=e30]:
+      - generic [ref=e33]:
+        - heading "Smart PO & Stock Checker (PostgreSQL Grounding)" [level=1] [ref=e34]
+        - paragraph [ref=e35]: Ekstraksi pesanan otomatis yang terhubung langsung dengan Master Material & Stok Gudang
+      - generic [ref=e36]:
+        - heading "1. Input Permintaan Material" [level=2] [ref=e37]
+        - generic [ref=e38]: "Deskripsi Kebutuhan Proyek / Daftar Material:"
+        - textbox "Deskripsi Kebutuhan Proyek / Daftar Material:" [ref=e39]:
+          - /placeholder: "Contoh: Proyek Gedung A butuh 50 sak Semen Gresik 40kg dan 20 batang Besi Beton 10mm kirim besok..."
+        - generic [ref=e40]:
+          - button "Cek Stok & Ekstrak" [ref=e41] [cursor=pointer]
+          - button "Bersihkan" [ref=e42] [cursor=pointer]
+      - generic [ref=e43]:
+        - heading "2. Hasil Validasi Database PostgreSQL" [level=2] [ref=e44]
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - generic [ref=e47]: Nama Proyek
+            - text: "-"
+          - generic [ref=e48]:
+            - generic [ref=e49]: Tanggal Kirim
+            - text: "-"
+          - generic [ref=e50]:
+            - generic [ref=e51]: Vendor
+            - text: "-"
+          - generic [ref=e52]:
+            - generic [ref=e53]: Total Estimasi Harga
+            - text: Rp 0
+        - table [ref=e55]:
+          - rowgroup [ref=e56]:
+            - row [ref=e57]:
+              - columnheader "Kode" [ref=e58]
+              - columnheader "Nama Material" [ref=e59]
+              - columnheader "Diminta" [ref=e60]
+              - columnheader "Stok" [ref=e61]
+              - columnheader "Harga" [ref=e62]
+              - columnheader "Status" [ref=e63]
+          - rowgroup [ref=e64]:
+            - row [ref=e65]:
+              - cell "Belum ada data divalidasi" [ref=e66]
+        - generic [ref=e67]:
+          - strong [ref=e68]: Analisis Agen Manajer (-)
+          - paragraph [ref=e69]: "-"
+        - generic [ref=e70]:
+          - button "Setujui & Alokasi Stok" [ref=e71] [cursor=pointer]
+          - button "Release PO (Beli Vendor)" [ref=e72] [cursor=pointer]
+        - heading "Raw JSON Output" [level=3] [ref=e73]
+        - generic [ref=e74]: "{}"
+      - generic [ref=e75]:
+        - heading "3. Live Monitor Stok Gudang & Purchase Order" [level=2] [ref=e76]
+        - button "Refresh Monitor" [ref=e78] [cursor=pointer]
+        - generic [ref=e79]:
+          - heading "Master Material & Stok Gudang" [level=3] [ref=e80]
+          - generic [ref=e81]:
+            - generic [ref=e82]: 💡 Klik 2x baris untuk detail alokasi
+            - link "⬇ CSV" [ref=e83] [cursor=pointer]:
+              - /url: php/export_stock_csv.php
+        - table [ref=e85]:
+          - rowgroup [ref=e86]:
+            - row [ref=e87]:
+              - columnheader "Kode" [ref=e88]
+              - columnheader "Material" [ref=e89]
+              - columnheader "Stok Fisik" [ref=e90]
+              - columnheader "Alokasi" [ref=e91]
+              - columnheader "Stok Free" [ref=e92]
+          - rowgroup [ref=e93]:
+            - row [ref=e94]:
+              - 'cell "Error: Unexpected token ''<'', \"<?php requ\"... is not valid JSON" [ref=e95]'
+        - heading "Riwayat Alokasi Stok Gudang" [level=3] [ref=e96]
+        - table [ref=e98]:
+          - rowgroup [ref=e99]:
+            - row [ref=e100]:
+              - columnheader "No. Alokasi & Tgl" [ref=e101]
+              - columnheader "Proyek Tujuan" [ref=e102]
+              - columnheader "Material Dialokasikan" [ref=e103]
+              - columnheader "Status" [ref=e104]
+          - rowgroup [ref=e105]:
+            - row [ref=e106]:
+              - cell "Memuat riwayat alokasi..." [ref=e107]
+        - heading "Riwayat Purchase Order (PO)" [level=3] [ref=e108]
+        - table [ref=e110]:
+          - rowgroup [ref=e111]:
+            - row [ref=e112]:
+              - columnheader "No. PO & Tgl" [ref=e113]
+              - columnheader "Proyek & Vendor" [ref=e114]
+              - columnheader "Item Material" [ref=e115]
+              - columnheader "Total" [ref=e116]
+              - columnheader "Status" [ref=e117]
+          - rowgroup [ref=e118]:
+            - row [ref=e119]:
+              - 'cell "Error: Unexpected token ''<'', \"<?php requ\"... is not valid JSON" [ref=e120]'

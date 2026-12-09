@@ -1,0 +1,167 @@
+- generic [ref=f2e2]:
+  - complementary "Navigasi Modul" [ref=f2e3]:
+    - generic [ref=f2e4]:
+      - generic [ref=f2e5]: 📦
+      - generic [ref=f2e6]:
+        - strong [ref=f2e7]: Smart PO Parser
+        - generic [ref=f2e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f2e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f2e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f2e11]: 🧠
+        - generic [ref=f2e12]: 1. Smart PO & Stock
+        - generic [ref=f2e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f2e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f2e15]: 📥
+        - generic [ref=f2e16]: 2. Penerimaan (GRN)
+      - generic [ref=f2e17]:
+        - link "🏭 3. Warehouse (WHR)" [ref=f2e18] [cursor=pointer]:
+          - /url: warehouse.html
+          - generic [ref=f2e19]: 🏭
+          - generic [ref=f2e20]: 3. Warehouse (WHR)
+        - generic [ref=f2e21]:
+          - link "• Putaway (WHR)" [ref=f2e22] [cursor=pointer]:
+            - /url: warehouse.html#putaway
+            - generic [ref=f2e23]: •
+            - generic [ref=f2e24]: Putaway (WHR)
+          - link "• Master Gudang" [ref=f2e25] [cursor=pointer]:
+            - /url: warehouse.html#master
+            - generic [ref=f2e26]: •
+            - generic [ref=f2e27]: Master Gudang
+          - link "• Transfer Gudang" [ref=f2e28] [cursor=pointer]:
+            - /url: warehouse.html#transfer
+            - generic [ref=f2e29]: •
+            - generic [ref=f2e30]: Transfer Gudang
+          - link "• Stok & Riwayat" [ref=f2e31] [cursor=pointer]:
+            - /url: warehouse.html#stok
+            - generic [ref=f2e32]: •
+            - generic [ref=f2e33]: Stok & Riwayat
+          - link "• Issue Proyek" [ref=f2e34] [cursor=pointer]:
+            - /url: issue.html
+            - generic [ref=f2e35]: •
+            - generic [ref=f2e36]: Issue Proyek
+      - link "💰 4. Finance 8" [ref=f2e37] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f2e38]: 💰
+        - generic [ref=f2e39]: 4. Finance
+        - generic [ref=f2e40]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f2e41] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f2e42]: ⚙️
+        - generic [ref=f2e43]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [ref=f2e45] [cursor=pointer]:
+      - generic [ref=f2e46]: ☀️
+      - generic [ref=f2e47]: Light
+  - main [ref=f2e48]:
+    - generic [ref=f2e49]:
+      - generic [ref=f2e52]:
+        - heading "Pengeluaran Barang Proyek (Material Issue)" [level=1] [ref=f2e53]
+        - paragraph [ref=f2e54]: Validasi permintaan pengeluaran material lapangan terhadap alokasi proyek & stok gudang
+      - generic [ref=f2e55]:
+        - heading "1. Input Permintaan Pengeluaran Material" [level=2] [ref=f2e56]
+        - generic [ref=f2e57]: "Catatan Bon Pengeluaran / Permintaan Lapangan:"
+        - textbox "Catatan Bon Pengeluaran / Permintaan Lapangan:" [ref=f2e58]:
+          - /placeholder: "Contoh: Proyek Gedung A ambil 20 sak Semen Gresik 40kg oleh Mandor Budi hari ini..."
+        - generic [ref=f2e59]:
+          - button "Validasi Alokasi Proyek" [ref=f2e60] [cursor=pointer]
+          - button "Bersihkan" [ref=f2e61] [cursor=pointer]
+      - generic [ref=f2e62]:
+        - heading "2. Hasil Validasi Pengeluaran Material" [level=2] [ref=f2e63]
+        - generic [ref=f2e64]:
+          - generic [ref=f2e65]:
+            - generic [ref=f2e66]: Nama Proyek
+            - text: "-"
+          - generic [ref=f2e67]:
+            - generic [ref=f2e68]: Penerima Lapangan
+            - text: "-"
+          - generic [ref=f2e69]:
+            - generic [ref=f2e70]: Tanggal Keluar
+            - text: "-"
+        - table [ref=f2e72]:
+          - rowgroup [ref=f2e73]:
+            - row [ref=f2e74]:
+              - columnheader "Kode" [ref=f2e75]
+              - columnheader "Material" [ref=f2e76]
+              - columnheader "Total Alokasi" [ref=f2e77]
+              - columnheader "Sudah Keluar" [ref=f2e78]
+              - columnheader "Sisa Alokasi" [ref=f2e79]
+              - columnheader "Qty Keluar" [ref=f2e80]
+              - columnheader "Status" [ref=f2e81]
+          - rowgroup [ref=f2e82]:
+            - row [ref=f2e83]:
+              - cell "Belum ada data pengeluaran diaudit" [ref=f2e84]
+        - generic [ref=f2e85]:
+          - strong [ref=f2e86]: Evaluasi Agen Gudang (-)
+          - paragraph [ref=f2e87]: "-"
+        - button "Konfirmasi Keluar Barang & Potong Stok" [disabled] [ref=f2e89] [cursor=pointer]
+      - generic [ref=f2e90]:
+        - heading "3. Live Monitor Pengeluaran Barang & Stok Gudang" [level=2] [ref=f2e91]
+        - button "Refresh Data" [ref=f2e93] [cursor=pointer]
+        - heading "Riwayat Material Issue" [level=3] [ref=f2e94]
+        - table [ref=f2e96]:
+          - rowgroup [ref=f2e97]:
+            - row [ref=f2e98]:
+              - columnheader "No. Issue & Tgl" [ref=f2e99]
+              - columnheader "Proyek & Penerima" [ref=f2e100]
+              - columnheader "Item Keluar" [ref=f2e101]
+          - rowgroup [ref=f2e102]:
+            - row [ref=f2e103]:
+              - cell [ref=f2e104]:
+                - strong [ref=f2e105]: ISS-20261208-1927
+                - text: 08-12-2026
+              - 'cell "gedung A Penerima: Andi" [ref=f2e106]':
+                - generic [ref=f2e107]: gedung A
+                - text: "Penerima: Andi"
+              - cell "MAT-005 (-7.5), MAT-001 (-25), MAT-004 (-10), MAT-006 (-1.5)" [ref=f2e108]
+            - row [ref=f2e109]:
+              - cell [ref=f2e110]:
+                - strong [ref=f2e111]: ISS-20261204-6A2E
+                - text: 04-12-2026
+              - 'cell "MERR Penerima: Pak Budi" [ref=f2e112]':
+                - generic [ref=f2e113]: MERR
+                - text: "Penerima: Pak Budi"
+              - cell "MAT-001 (-30)" [ref=f2e114]
+        - generic [ref=f2e115]:
+          - heading "Master Material & Stok Gudang" [level=3] [ref=f2e116]
+          - generic [ref=f2e117]:
+            - generic [ref=f2e118]: 💡 Klik 2x baris untuk detail alokasi
+            - link "⬇ CSV" [ref=f2e119] [cursor=pointer]:
+              - /url: php/export_stock_csv.php
+        - table [ref=f2e121]:
+          - rowgroup [ref=f2e122]:
+            - row [ref=f2e123]:
+              - columnheader "Kode" [ref=f2e124]
+              - columnheader "Material" [ref=f2e125]
+              - columnheader "Stok Fisik" [ref=f2e126]
+              - columnheader "Alokasi" [ref=f2e127]
+              - columnheader "Stok Free" [ref=f2e128]
+          - rowgroup [ref=f2e129]:
+            - row [ref=f2e130] [cursor=pointer]:
+              - cell [ref=f2e131]:
+                - strong [ref=f2e132]: MAT-001
+              - cell "Semen Gresik PCC 40kg" [ref=f2e133]
+              - cell "180.00 sak" [ref=f2e134]
+              - cell "25" [ref=f2e135]
+              - cell "155.00" [ref=f2e136]
+            - row [ref=f2e137] [cursor=pointer]:
+              - cell [ref=f2e138]:
+                - strong [ref=f2e139]: MAT-004
+              - cell "Besi Beton Ulir 10mm" [ref=f2e140]
+              - cell "100.00 batang" [ref=f2e141]
+              - cell "10" [ref=f2e142]
+              - cell "90.00" [ref=f2e143]
+            - row [ref=f2e144] [cursor=pointer]:
+              - cell [ref=f2e145]:
+                - strong [ref=f2e146]: MAT-005
+              - cell "Besi Beton Ulir 12mm" [ref=f2e147]
+              - cell "7.50 batang" [ref=f2e148]
+              - cell "7.5" [ref=f2e149]
+              - cell "0.00" [ref=f2e150]
+            - row [ref=f2e151] [cursor=pointer]:
+              - cell [ref=f2e152]:
+                - strong [ref=f2e153]: MAT-006
+              - cell "Pasir Lumajang" [ref=f2e154]
+              - cell "18.50 rit" [ref=f2e155]
+              - cell "1.5" [ref=f2e156]
+              - cell "17.00" [ref=f2e157]

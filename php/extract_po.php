@@ -50,13 +50,26 @@ function getRelevantInventory($pdo, $userText, $limit = 25) {
         }
     }
 
-    if (empty($keywords)) {
+    // Fuzzy matching: deteksi typo seperti "40 kg" -> mencari "40" atau "kg"
+    $fuzzyKeywords = $keywords;
+    foreach ($keywords as $kw) {
+        // Ekstrak angka untuk satuan seperti "40 kg", "100 liter"
+        if (preg_match('/(\d+)\s*(kg|liter|kgm|m3|pcs|unit|lembar|rit|dus)/i', $kw, $matches)) {
+            $fuzzyKeywords[] = $matches[1]; // tambahkan angkanya
+            $fuzzyKeywords[] = strtolower($matches[2]); // tambahkan satuan kata kuncinya
+        }
+        // Deteksi typo untuk material seperti "pasir lumajan" -> mencari "pasir"
+        // (lembur tidak di stopword, tapi kita beri kesempatan)
+    }
+    $fuzzyKeywords = array_unique($fuzzyKeywords);
+
+    if (empty($fuzzyKeywords)) {
         $stmt = $pdo->prepare("
-            SELECT kode_barang, nama_barang, satuan, 
-                   (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang, 
-                   harga_satuan 
-            FROM master_material 
-            ORDER BY kode_barang ASC 
+            SELECT kode_barang, nama_barang, satuan,
+                   (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang,
+                   harga_satuan, spesifikasi
+            FROM master_material
+            ORDER BY kode_barang ASC
             LIMIT :lim
         ");
         $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
@@ -64,26 +77,54 @@ function getRelevantInventory($pdo, $userText, $limit = 25) {
         return $stmt->fetchAll();
     }
 
+    // Bangun conditions dengan fuzzy matching yang lebih lengkap
+    // Termasuk pencarian di kolom spesifikasi untuk deteksi satuan/material type
     $conditions = [];
     $params = [];
-    foreach ($keywords as $idx => $kw) {
+    foreach ($fuzzyKeywords as $idx => $kw) {
         $paramName = ":kw{$idx}";
+        // Fuzzy matching: gunakan ILIKE dengan wildcard di awal/akhir untuk typo
         $conditions[] = "(nama_barang ILIKE {$paramName} OR spesifikasi ILIKE {$paramName} OR kode_barang ILIKE {$paramName})";
         $params[$paramName] = "%{$kw}%";
     }
 
     $whereClause = implode(' OR ', $conditions);
-    $sql = "SELECT kode_barang, nama_barang, satuan, 
-                   (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang, 
-                   harga_satuan 
-            FROM master_material 
-            WHERE {$whereClause} 
-            ORDER BY kode_barang ASC 
+    $sql = "SELECT DISTINCT kode_barang, nama_barang, satuan,
+                   (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang,
+                   harga_satuan, spesifikasi
+            FROM master_material
+            WHERE {$whereClause}
+            ORDER BY kode_barang ASC
             LIMIT {$limit}";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
-    return $stmt->fetchAll();
+    $results = $stmt->fetchAll();
+
+    // Jika masih kosong, coba pencarian yang lebih liberal (tanpa kata kunci stopword)
+    if (empty($results) && !empty($keywords)) {
+        $liberalConditions = [];
+        foreach ($fuzzyKeywords as $idx => $kw) {
+            $paramName = ":libKw{$idx}";
+            $liberalConditions[] = "(nama_barang ILIKE {$paramName} OR kode_barang ILIKE {$paramName} OR spesifikasi ILIKE {$paramName})";
+            $params[$paramName] = "%{$kw}%";
+        }
+        if (!empty($liberalConditions)) {
+            $liberalWhere = implode(' OR ', $liberalConditions);
+            $sql = "SELECT DISTINCT kode_barang, nama_barang, satuan,
+                           (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang,
+                           harga_satuan, spesifikasi
+                    FROM master_material
+                    WHERE {$liberalWhere}
+                    ORDER BY kode_barang ASC
+                    LIMIT {$limit}";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            $results = $stmt->fetchAll();
+        }
+    }
+
+    return $results;
 }
 
 function getRelevantRab($pdo, $filteredMaterials) {
@@ -94,8 +135,8 @@ function getRelevantRab($pdo, $filteredMaterials) {
     $kodeList = array_column($filteredMaterials, 'kode_barang');
     $placeholders = implode(',', array_fill(0, count($kodeList), '?'));
 
-    $sql = "SELECT nama_proyek, kode_barang, qty_anggaran, qty_terpakai, (qty_anggaran - qty_terpakai) AS sisa_qty_rab 
-            FROM rab_proyek 
+    $sql = "SELECT nama_proyek, kode_barang, qty_anggaran, qty_terpakai, (qty_anggaran - qty_terpakai) AS sisa_qty_rab
+            FROM rab_proyek
             WHERE kode_barang IN ({$placeholders})";
 
     $stmt = $pdo->prepare($sql);
@@ -151,7 +192,7 @@ Aturan:
 5. Ekstrak "nama_proyek" (tanpa kata "Proyek", contoh: "proyek gedung A" -> "Gedung A") dan "nama_vendor" jika disebut.
 
 Format JSON:
-{"nama_proyek":null,"tanggal_kirim":"YYYY-MM-DD|null","nama_vendor":null,"total_estimasi_harga":0,"items":[{"kode_barang":null,"nama_barang":"","qty_diminta":0,"qty_alokasi":0,"satuan":"","stok_gudang":0,"sisa_qty_rab":null,"harga_satuan":0,"subtotal":0,"status_stok":"","status_rab":""}]}
+{"nama_proyek":null,"tanggal_kirim":"YYYY-MM-DD|null","nama_vendor":null,"total_estimasi_harga":0,"items":[{"kode_barang":null,"nama_barang":"","qty_diminta":0,"qty_alokasi":0,"satuan":"","stok_gudang":0,"harga_satuan":0,"subtotal":0,"status_stok":""}]}
 EOT;
 
     if (!empty($imageBase64)) {
@@ -168,24 +209,74 @@ EOT;
         ['role' => 'user', 'content' => $userMessageAgen1]
     ], 0.0, true, $isMasked);
 
-    $auditDataMasked = json_decode($resAgen1['content'], true);
+    /**
+     * Parse JSON yang robust: handle markdown block (```json) dan variasi key
+     */
+    function parseAiJsonRobust($content) {
+        if ($content === null || $content === '') {
+            return null;
+        }
+
+        // Hapus markdown code block jika ada (```json atau ``` )
+        $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
+        $content = preg_replace('/\s*```$/', '', $content);
+        $content = trim($content);
+
+        // Normalisasi key yang mungkin berbeda (variasi penulisan)
+        // Dukung qty_diminta atau qty_diminda -> konversi ke qty_diminda untuk internal handling
+        $content = preg_replace('/"qty_diminda"\s*:/', '"qty_diminda":', $content);
+        $content = preg_replace('/"qty_diminta"\s*:/', '"qty_diminda":', $content);
+        $content = preg_replace('/"project_name"\s*:/', '"nama_proyek":', $content);
+
+        // Coba parse langsung
+        $decoded = json_decode($content, true);
+        if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
+            return $decoded;
+        }
+
+        // Jika gagal, coba ekstrak JSON dari teks
+        if (preg_match('/\{[\s\S]*?\}/', $content, $matches)) {
+            $decoded = json_decode($matches[0], true);
+            if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
+                return $decoded;
+            }
+        }
+
+        // Jika tetap gagal, return null
+        return null;
+    }
+
+    $auditDataMasked = parseAiJsonRobust($resAgen1['content']);
+
+    // Handle case where JSON parsing failed
+    if ($auditDataMasked === null) {
+        $auditDataMasked = [
+            'nama_proyek' => null,
+            'tanggal_kirim' => null,
+            'nama_vendor' => null,
+            'total_estimasi_harga' => 0,
+            'items' => []
+        ];
+    }
 
     // Unmask dulu sebelum validasi deterministik terhadap DB
     $auditDataReal = restoreDataMasking($auditDataMasked, $maskMap);
     $auditDataReal['nama_proyek'] = normalizeProjectName($auditDataReal['nama_proyek'] ?? null);
     $normProyekKey = strtolower($auditDataReal['nama_proyek'] ?? '');
 
-    // Validasi deterministik PHP untuk mencegah false-positive OVER_BUDGET_RAB & menjaga akurasi stok/alokasi
+    // Validasi deterministik PHP untuk menjaga akurasi stok/alokasi
     $totalEstimasi = 0;
+
     if (!empty($auditDataReal['items']) && is_array($auditDataReal['items'])) {
         foreach ($auditDataReal['items'] as &$item) {
             $kode = $item['kode_barang'] ?? null;
-            $qtyDiminta = floatval($item['qty_diminta'] ?? 0);
+            $qtyDiminda = floatval($item['qty_diminda'] ?? 0);
             $qtyAlokasi = isset($item['qty_alokasi']) && floatval($item['qty_alokasi']) > 0
                 ? floatval($item['qty_alokasi'])
-                : $qtyDiminta;
+                : $qtyDiminda;
 
-            $item['qty_diminta'] = $qtyDiminta;
+            // Support variasi key
+            $item['qty_diminta'] = $qtyDiminda;
             $item['qty_alokasi'] = $qtyAlokasi;
 
             if ($kode && isset($catalogMap[$kode])) {
@@ -197,31 +288,23 @@ EOT;
                 $item['satuan']       = $cat['satuan'];
                 $item['stok_gudang']  = $stokFree;
                 $item['harga_satuan'] = $harga;
-                $item['subtotal']     = $qtyDiminta * $harga;
+                $item['subtotal']     = $qtyDiminda * $harga;
                 $totalEstimasi       += $item['subtotal'];
 
-                // Cek kecukupan stok terhadap kebutuhan alokasi (atau qty_diminta jika sama)
+                // Cek kecukupan stok terhadap kebutuhan alokasi
                 $kebutuhanStok = $qtyAlokasi;
                 $item['status_stok'] = ($stokFree >= $kebutuhanStok) ? 'STOK_CUKUP' : 'STOK_KURANG';
 
-                // Cek RAB spesifik untuk proyek + kode_barang ini
-                $rabKey = $normProyekKey . '|' . $kode;
-                if ($normProyekKey !== '' && isset($rabMap[$rabKey]) && floatval($rabMap[$rabKey]['qty_anggaran']) > 0) {
-                    $sisaRab = floatval($rabMap[$rabKey]['sisa_qty_rab']);
-                    $item['sisa_qty_rab'] = $sisaRab;
-                    $item['status_rab'] = ($qtyDiminta <= $sisaRab) ? 'AMAN_RAB' : 'OVER_BUDGET_RAB';
-                } else {
-                    $item['sisa_qty_rab'] = null;
-                    $item['status_rab'] = 'NON_RAB';
-                }
+                // Item terdaftar di katalog - status diatur
+                // Sisa_qty_rab dan status_rab dihapus karena modul RAB belum aktif
             } else {
+                // Item tidak ditemukan di katalog master - tetap tampilkan dengan status TIDAK_TERDAFTAR
+                // Item akan ditampilkan di tabel meski belum ada di katalog
                 $item['kode_barang']  = null;
                 $item['stok_gudang']  = 0;
                 $item['harga_satuan'] = 0;
                 $item['subtotal']     = 0;
-                $item['sisa_qty_rab'] = null;
                 $item['status_stok']  = 'TIDAK_TERDAFTAR';
-                $item['status_rab']   = 'NON_RAB';
             }
         }
         unset($item);
@@ -231,15 +314,20 @@ EOT;
     // Mask kembali sebelum dikirim ke AGEN 2
     $reMasked = applyDataMasking($pdo, json_encode($auditDataReal, JSON_UNESCAPED_UNICODE));
 
-    // AGEN 2: Evaluasi risiko berdasarkan hasil validasi deterministik
+    // AGEN 2: Evaluasi risiko - FOKUS pada stok fisik & ketersediaan di katalog
+    // Dihapus semua instruksi RAB/biaya karena modul keuangan belum aktif
     $promptAgen2 = <<<EOT
-Manajer Pengadaan. Evaluasi JSON audit Agen 1.
-Gaya bahasa: {$advisorTone}
+Anda adalah Agen Manajer Gudang. Tugas Anda HANYA mengevaluasi ketersediaan stok fisik berdasarkan data hasil pencocokan database yang diberikan. JANGAN PERNAH menyebut, membahas, atau mengevaluasi RAB, anggaran, biaya, maupun pagu proyek karena modul keuangan belum aktif. Fokus analisis hanya pada: (1) Apakah semua material terdaftar di katalog master gudang? (2) Apakah jumlah stok tersedia mencukupi jumlah yang diminta? Jika daftar material kosong atau ada item yang tidak terdaftar di katalog, set 'bisa_release': false dan jelaskan bahwa item belum ditemukan di master katalog.
+
+Data yang Anda terima:
+- items: array of items with kode_barang, nama_barang, qty_diminta, qty_alokasi, satuan, stok_gudang, status_stok
+- status_stok values: STOK_CUKUP, STOK_KURANG, TIDAK_TERDAFTAR
+
 Aturan:
 1. Output HANYA JSON valid tanpa markdown.
 2. Pertahankan token kurung siku persis tanpa diubah.
-3. level_risiko: "AMAN" (semua STOK_CUKUP & bukan OVER_BUDGET_RAB), "PERINGATAN" (ada STOK_KURANG atau NON_RAB), "KRITIS" (ada OVER_BUDGET_RAB atau TIDAK_TERDAFTAR).
-4. bisa_release: true jika minimal 1 item terdaftar di katalog.
+3. level_risiko: "AMAN" (semua STOK_CUKUP & tidak ada TIDAK_TERDAFTAR), "PERINGATAN" (ada STOK_KURANG), "KRITIS" (ada TIDAK_TERDAFTAR).
+4. bisa_release: false jika ada item yang tidak terdaftar di katalog (TIDAK_TERDAFTAR) atau list kosong.
 
 Format JSON:
 {"level_risiko":"AMAN|PERINGATAN|KRITIS","ringkasan_eksekutif":"","bisa_release":true}
@@ -250,7 +338,17 @@ EOT;
         ['role' => 'user', 'content' => $reMasked['masked_text']]
     ], 0.1, true, $reMasked['is_masked']);
 
-    $advisorDataMasked = json_decode($resAgen2['content'], true);
+    $advisorDataMasked = parseAiJsonRobust($resAgen2['content']);
+
+    // Handle case where JSON parsing failed for advisor
+    if ($advisorDataMasked === null) {
+        $advisorDataMasked = [
+            'level_risiko' => 'KRITIS',
+            'ringkasan_eksekutif' => 'Gagal memparse respons AI.',
+            'bisa_release' => false
+        ];
+    }
+
     $advisorDataReal = restoreDataMasking($advisorDataMasked, $reMasked['map']);
 
     echo json_encode([

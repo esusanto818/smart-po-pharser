@@ -1,0 +1,240 @@
+- generic [ref=f5e2]:
+  - complementary "Navigasi Modul" [ref=f5e3]:
+    - generic [ref=f5e4]:
+      - generic [ref=f5e5]: 📦
+      - generic [ref=f5e6]:
+        - strong [ref=f5e7]: Smart PO Parser
+        - generic [ref=f5e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f5e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f5e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f5e11]: 🧠
+        - generic [ref=f5e12]: 1. Smart PO & Stock
+        - generic "1 material stok free ≤ 0 (perlu pengadaan baru)" [ref=f5e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f5e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f5e15]: 📥
+        - generic [ref=f5e16]: 2. Penerimaan (GRN)
+      - link "📤 3. Issue Proyek" [ref=f5e17] [cursor=pointer]:
+        - /url: issue.html
+        - generic [ref=f5e18]: 📤
+        - generic [ref=f5e19]: 3. Issue Proyek
+      - link "💰 4. Finance 8" [ref=f5e20] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f5e21]: 💰
+        - generic [ref=f5e22]: 4. Finance
+        - generic "8 PO memiliki sisa tagihan belum lunas" [ref=f5e23]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f5e24] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f5e25]: ⚙️
+        - generic [ref=f5e26]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [pressed] [ref=f5e28] [cursor=pointer]:
+      - generic [ref=f5e29]: 🌙
+      - generic [ref=f5e30]: Dark
+  - main [ref=f5e31]:
+    - generic [ref=f5e32]:
+      - generic [ref=f5e35]:
+        - heading "Modul Finance — Pembayaran PO & Kas Keluar" [level=1] [ref=f5e36]
+        - paragraph [ref=f5e37]:
+          - text: Pencatatan pembayaran vendor per Purchase Order dengan antrean approval WhatsApp dinamis (mengikuti matriks
+          - code [ref=f5e38]: wa_approval_rules
+          - text: tipe FINANCE)
+      - generic [ref=f5e39]:
+        - heading "1. Ringkasan Kas" [level=2] [ref=f5e40]
+        - generic [ref=f5e41]:
+          - generic [ref=f5e42]:
+            - generic [ref=f5e43]: Total Pembayaran
+            - text: Rp 0,00
+          - generic [ref=f5e44]:
+            - generic [ref=f5e45]: Jumlah Transaksi
+            - text: "0"
+          - generic [ref=f5e46]:
+            - generic [ref=f5e47]: Pembayaran Hari Ini
+            - text: Rp 0,00
+      - generic [ref=f5e48]:
+        - heading "2. Catat Pembayaran Baru" [level=2] [ref=f5e49]
+        - generic [ref=f5e50]:
+          - generic [ref=f5e51]:
+            - generic [ref=f5e52]: "Pilih Purchase Order:"
+            - combobox "Pilih Purchase Order:" [ref=f5e53]:
+              - option "-- Pilih PO... --" [selected]
+              - option "PO-20261205-EF0B — TB Jaya Abadi (sisa Rp 14.500.000,00)"
+              - option "PO-20261205-1D37 — TB Jaya Abadi (sisa Rp 10.150.000,00)"
+              - option "PO-20261205-F9DB — TB Jaya Abadi (sisa Rp 2.220.000,00)"
+              - option "PO-20261205-453C — Vendor Umum (sisa Rp 1.480.000,00)"
+              - option "PO-20261204-C47C — TB Jaya Abadi (sisa Rp 870.000,00)"
+              - option "PO-20261204-A4B3 — Vendor Umum (sisa Rp 1.480.000,00)"
+              - option "PO-20261204-CA07 — Toko ABC (sisa Rp 5.800.000,00)"
+              - option "PO-20261203-123600 — TB Jaya Abadi (sisa Rp 2.900.000,00)"
+          - generic [ref=f5e54]:
+            - generic [ref=f5e55]: "Jumlah Bayar (Rp):"
+            - spinbutton "Jumlah Bayar (Rp):" [ref=f5e56]
+          - generic [ref=f5e57]:
+            - generic [ref=f5e58]: "Metode:"
+            - combobox "Metode:" [ref=f5e59]:
+              - option "Transfer Bank" [selected]
+              - option "Cash"
+              - option "Giro/Cek"
+          - generic [ref=f5e60]:
+            - generic [ref=f5e61]: "Catatan:"
+            - textbox "Catatan:" [ref=f5e62]:
+              - /placeholder: "Opsional: no. referensi bank, dll."
+        - generic [ref=f5e63]:
+          - button "Catat Pembayaran & Ajukan Approval WA" [ref=f5e64] [cursor=pointer]
+          - button "Refresh Data" [ref=f5e65] [cursor=pointer]
+      - generic [ref=f5e66]:
+        - heading "3. Daftar PO (Sisa Tagihan)" [level=2] [ref=f5e67]
+        - table [ref=f5e69]:
+          - rowgroup [ref=f5e70]:
+            - row [ref=f5e71]:
+              - columnheader "No. PO & Tgl" [ref=f5e72]
+              - columnheader "Proyek & Vendor" [ref=f5e73]
+              - columnheader "Total PO" [ref=f5e74]
+              - columnheader "Sudah Bayar" [ref=f5e75]
+              - columnheader "Sisa" [ref=f5e76]
+              - columnheader "Status Barang" [ref=f5e77]
+              - columnheader "Status Bayar" [ref=f5e78]
+              - columnheader "Aksi" [ref=f5e79]
+          - rowgroup [ref=f5e80]:
+            - row [ref=f5e81]:
+              - 'cell "PO-20261205-EF0B 05-12-2026 Umur: 1 hari (sejak 06-12-2026)" [ref=f5e82]':
+                - strong [ref=f5e83]: PO-20261205-EF0B
+                - text: 05-12-2026
+                - generic [ref=f5e84]:
+                  - generic [ref=f5e85]: "Umur: 1 hari"
+                  - text: (sejak 06-12-2026)
+              - cell "Gedung A / TB Jaya Abadi" [ref=f5e86]
+              - cell "Rp 14.500.000,00" [ref=f5e87]
+              - cell "Rp 0,00" [ref=f5e88]
+              - cell [ref=f5e89]:
+                - strong [ref=f5e90]: Rp 14.500.000,00
+              - cell "Diterima Penuh" [ref=f5e91]
+              - cell "BELUM BAYAR" [ref=f5e93]
+              - cell [ref=f5e95]:
+                - button "Bayar" [ref=f5e96] [cursor=pointer]
+            - row [ref=f5e97]:
+              - 'cell "PO-20261205-1D37 05-12-2026 Umur: 1 hari (sejak 06-12-2026)" [ref=f5e98]':
+                - strong [ref=f5e99]: PO-20261205-1D37
+                - text: 05-12-2026
+                - generic [ref=f5e100]:
+                  - generic [ref=f5e101]: "Umur: 1 hari"
+                  - text: (sejak 06-12-2026)
+              - cell "Gedung A / TB Jaya Abadi" [ref=f5e102]
+              - cell "Rp 10.150.000,00" [ref=f5e103]
+              - cell "Rp 0,00" [ref=f5e104]
+              - cell [ref=f5e105]:
+                - strong [ref=f5e106]: Rp 10.150.000,00
+              - cell "Diterima Penuh" [ref=f5e107]
+              - cell "BELUM BAYAR" [ref=f5e109]
+              - cell [ref=f5e111]:
+                - button "Bayar" [ref=f5e112] [cursor=pointer]
+            - row [ref=f5e113]:
+              - 'cell "PO-20261205-F9DB 06-12-2026 Umur: 2 hari (sejak 05-12-2026)" [ref=f5e114]':
+                - strong [ref=f5e115]: PO-20261205-F9DB
+                - text: 06-12-2026
+                - generic [ref=f5e116]:
+                  - generic [ref=f5e117]: "Umur: 2 hari"
+                  - text: (sejak 05-12-2026)
+              - cell "Gedung A / TB Jaya Abadi" [ref=f5e118]
+              - cell "Rp 2.220.000,00" [ref=f5e119]
+              - cell "Rp 0,00" [ref=f5e120]
+              - cell [ref=f5e121]:
+                - strong [ref=f5e122]: Rp 2.220.000,00
+              - cell "Diterima Penuh" [ref=f5e123]
+              - cell "BELUM BAYAR" [ref=f5e125]
+              - cell [ref=f5e127]:
+                - button "Bayar" [ref=f5e128] [cursor=pointer]
+            - row [ref=f5e129]:
+              - 'cell "PO-20261205-453C 06-12-2026 Umur: 1 hari (sejak 06-12-2026)" [ref=f5e130]':
+                - strong [ref=f5e131]: PO-20261205-453C
+                - text: 06-12-2026
+                - generic [ref=f5e132]:
+                  - generic [ref=f5e133]: "Umur: 1 hari"
+                  - text: (sejak 06-12-2026)
+              - cell "Gedung A / Vendor Umum" [ref=f5e134]
+              - cell "Rp 1.480.000,00" [ref=f5e135]
+              - cell "Rp 0,00" [ref=f5e136]
+              - cell [ref=f5e137]:
+                - strong [ref=f5e138]: Rp 1.480.000,00
+              - cell "Diterima Penuh" [ref=f5e139]
+              - cell "BELUM BAYAR" [ref=f5e141]
+              - cell [ref=f5e143]:
+                - button "Bayar" [ref=f5e144] [cursor=pointer]
+            - row [ref=f5e145]:
+              - 'cell "PO-20261204-C47C 05-12-2026 Umur: 3 hari (sejak 04-12-2026)" [ref=f5e146]':
+                - strong [ref=f5e147]: PO-20261204-C47C
+                - text: 05-12-2026
+                - generic [ref=f5e148]:
+                  - generic [ref=f5e149]: "Umur: 3 hari"
+                  - text: (sejak 04-12-2026)
+              - cell "Ruko Sidoarjo / TB Jaya Abadi" [ref=f5e150]
+              - cell "Rp 870.000,00" [ref=f5e151]
+              - cell "Rp 0,00" [ref=f5e152]
+              - cell [ref=f5e153]:
+                - strong [ref=f5e154]: Rp 870.000,00
+              - cell "Diterima Penuh" [ref=f5e155]
+              - cell "BELUM BAYAR" [ref=f5e157]
+              - cell [ref=f5e159]:
+                - button "Bayar" [ref=f5e160] [cursor=pointer]
+            - row [ref=f5e161]:
+              - 'cell "PO-20261204-A4B3 05-12-2026 Umur: 2 hari (sejak 05-12-2026)" [ref=f5e162]':
+                - strong [ref=f5e163]: PO-20261204-A4B3
+                - text: 05-12-2026
+                - generic [ref=f5e164]:
+                  - generic [ref=f5e165]: "Umur: 2 hari"
+                  - text: (sejak 05-12-2026)
+              - cell "Ruko Waru / Vendor Umum" [ref=f5e166]
+              - cell "Rp 1.480.000,00" [ref=f5e167]
+              - cell "Rp 0,00" [ref=f5e168]
+              - cell [ref=f5e169]:
+                - strong [ref=f5e170]: Rp 1.480.000,00
+              - cell "Diterima Penuh" [ref=f5e171]
+              - cell "BELUM BAYAR" [ref=f5e173]
+              - cell [ref=f5e175]:
+                - button "Bayar" [ref=f5e176] [cursor=pointer]
+            - row [ref=f5e177]:
+              - 'cell "PO-20261204-CA07 04-12-2026 Umur: 3 hari (sejak 04-12-2026)" [ref=f5e178]':
+                - strong [ref=f5e179]: PO-20261204-CA07
+                - text: 04-12-2026
+                - generic [ref=f5e180]:
+                  - generic [ref=f5e181]: "Umur: 3 hari"
+                  - text: (sejak 04-12-2026)
+              - cell "gedung wisma A surabaya / Toko ABC" [ref=f5e182]
+              - cell "Rp 5.800.000,00" [ref=f5e183]
+              - cell "Rp 0,00" [ref=f5e184]
+              - cell [ref=f5e185]:
+                - strong [ref=f5e186]: Rp 5.800.000,00
+              - cell "Diterima Penuh" [ref=f5e187]
+              - cell "BELUM BAYAR" [ref=f5e189]
+              - cell [ref=f5e191]:
+                - button "Bayar" [ref=f5e192] [cursor=pointer]
+            - row [ref=f5e193]:
+              - 'cell "PO-20261203-123600 04-12-2026 Umur: 3 hari (sejak 04-12-2026)" [ref=f5e194]':
+                - strong [ref=f5e195]: PO-20261203-123600
+                - text: 04-12-2026
+                - generic [ref=f5e196]:
+                  - generic [ref=f5e197]: "Umur: 3 hari"
+                  - text: (sejak 04-12-2026)
+              - cell "Ruko Waru / TB Jaya Abadi" [ref=f5e198]
+              - cell "Rp 2.900.000,00" [ref=f5e199]
+              - cell "Rp 0,00" [ref=f5e200]
+              - cell [ref=f5e201]:
+                - strong [ref=f5e202]: Rp 2.900.000,00
+              - cell "Diterima Penuh" [ref=f5e203]
+              - cell "BELUM BAYAR" [ref=f5e205]
+              - cell [ref=f5e207]:
+                - button "Bayar" [ref=f5e208] [cursor=pointer]
+      - generic [ref=f5e209]:
+        - heading "4. Riwayat Pembayaran" [level=2] [ref=f5e210]
+        - table [ref=f5e212]:
+          - rowgroup [ref=f5e213]:
+            - row [ref=f5e214]:
+              - columnheader "No. Bayar & Tgl" [ref=f5e215]
+              - columnheader "PO & Vendor" [ref=f5e216]
+              - columnheader "Jumlah" [ref=f5e217]
+              - columnheader "Metode" [ref=f5e218]
+              - columnheader "Kode Draf WA" [ref=f5e219]
+              - columnheader "Status" [ref=f5e220]
+          - rowgroup [ref=f5e221]:
+            - row [ref=f5e222]:
+              - cell "Belum ada riwayat pembayaran." [ref=f5e223]

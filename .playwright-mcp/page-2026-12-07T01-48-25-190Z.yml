@@ -1,0 +1,407 @@
+- generic [ref=f1e2]:
+  - complementary "Navigasi Modul" [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - generic [ref=f1e5]: 📦
+      - generic [ref=f1e6]:
+        - strong [ref=f1e7]: Smart PO Parser
+        - generic [ref=f1e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f1e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f1e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f1e11]: 🧠
+        - generic [ref=f1e12]: 1. Smart PO & Stock
+        - generic [ref=f1e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f1e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f1e15]: 📥
+        - generic [ref=f1e16]: 2. Penerimaan (GRN)
+      - link "📤 3. Issue Proyek" [ref=f1e17] [cursor=pointer]:
+        - /url: issue.html
+        - generic [ref=f1e18]: 📤
+        - generic [ref=f1e19]: 3. Issue Proyek
+      - link "💰 4. Finance 8" [ref=f1e20] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f1e21]: 💰
+        - generic [ref=f1e22]: 4. Finance
+        - generic [ref=f1e23]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f1e24] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f1e25]: ⚙️
+        - generic [ref=f1e26]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [pressed] [ref=f1e28] [cursor=pointer]:
+      - generic [ref=f1e29]: 🌙
+      - generic [ref=f1e30]: Dark
+  - main [ref=f1e31]:
+    - generic [ref=f1e32]:
+      - generic [ref=f1e35]:
+        - heading "Pengaturan AI, Approval WhatsApp & Privacy Guard" [level=1] [ref=f1e36]
+        - paragraph [ref=f1e37]: Konfigurasi endpoint LLM, manajemen user & matriks approval WA dinamis, masking entitas sensitif, dan pemantauan token
+      - generic [ref=f1e38]:
+        - heading "1. Konfigurasi Provider & Model AI" [level=2] [ref=f1e39]
+        - generic [ref=f1e40]:
+          - generic [ref=f1e41]:
+            - generic [ref=f1e42]:
+              - text: Endpoint URL Penyedia Cloud AI (
+              - code [ref=f1e43]: ai_api_url
+              - text: )
+            - textbox [ref=f1e44]: https://integrate.api.nvidia.com/v1
+          - generic [ref=f1e45]:
+            - generic [ref=f1e46]:
+              - text: API Key Rahasia (
+              - code [ref=f1e47]: ai_api_key
+              - text: )
+            - textbox [ref=f1e48]: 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
+          - generic [ref=f1e49]:
+            - generic [ref=f1e50]:
+              - text: Model AI Utama (
+              - code [ref=f1e51]: ai_model_primary
+              - text: )
+            - textbox [ref=f1e52]: nvidia/nemotron-3.5-super-vl-120b-a12b
+          - generic [ref=f1e53]:
+            - generic [ref=f1e54]:
+              - text: Model AI Cadangan Otomatis (
+              - code [ref=f1e55]: ai_model_fallback
+              - text: )
+            - textbox [ref=f1e56]: qwen/qwen3.8-27b
+          - generic [ref=f1e57]:
+            - generic [ref=f1e58]:
+              - text: Instruksi gaya bahasa Agen 2 (bisa diubah klien) (
+              - code [ref=f1e59]: advisor_tone_instruction
+              - text: )
+            - textbox [ref=f1e60]: Berikan analisis dalam 2 poin singkat menggunakan bullet points (•). Jika menyebut kode samaran dalam tanda kurung siku, tulis persis tanpa diubah.
+        - button "Simpan Konfigurasi" [ref=f1e62] [cursor=pointer]
+      - generic [ref=f1e63]:
+        - heading "2. Aturan Privacy Guard (Data Masking)" [level=2] [ref=f1e64]
+        - generic [ref=f1e65]:
+          - generic [ref=f1e66]:
+            - generic [ref=f1e67]: "Teks Asli / Sensitif:"
+            - textbox "Teks Asli / Sensitif:" [ref=f1e68]:
+              - /placeholder: "Contoh: PT Karya Mandiri"
+          - generic [ref=f1e69]:
+            - generic [ref=f1e70]: "Token Pengganti (Masked):"
+            - textbox "Token Pengganti (Masked):" [ref=f1e71]:
+              - /placeholder: "Contoh: VENDOR_01"
+        - button "Tambah Aturan Masking" [ref=f1e73] [cursor=pointer]
+        - table [ref=f1e75]:
+          - rowgroup [ref=f1e76]:
+            - row [ref=f1e77]:
+              - columnheader "Teks Asli" [ref=f1e78]
+              - columnheader "Token Pengganti" [ref=f1e79]
+          - rowgroup [ref=f1e80]:
+            - row [ref=f1e81]:
+              - cell "Ruko Waru" [ref=f1e82]
+              - cell [ref=f1e83]:
+                - code [ref=f1e84]: "[PROYEK_ALPHA]"
+            - row [ref=f1e85]:
+              - cell "TB Jaya Abadi" [ref=f1e86]
+              - cell [ref=f1e87]:
+                - code [ref=f1e88]: "[VENDOR_MITRA_01]"
+            - row [ref=f1e89]:
+              - cell "PT Baja Utama" [ref=f1e90]
+              - cell [ref=f1e91]:
+                - code [ref=f1e92]: "[VENDOR_MITRA_02]"
+      - generic [ref=f1e93]:
+        - heading "3. Manajemen User WhatsApp (wa_users)" [level=2] [ref=f1e94]
+        - paragraph [ref=f1e95]:
+          - text: Nomor dinormalisasi otomatis ke format
+          - code [ref=f1e96]: 628...
+          - text: (input
+          - code [ref=f1e97]: 08...
+          - text: atau
+          - code [ref=f1e98]: +628...
+          - text: diterima).
+        - generic [ref=f1e99]:
+          - generic [ref=f1e100]:
+            - generic [ref=f1e101]: "Nomor HP:"
+            - textbox "Nomor HP:" [ref=f1e102]:
+              - /placeholder: 08... / +628... / 628...
+          - generic [ref=f1e103]:
+            - generic [ref=f1e104]: "Nama Lengkap:"
+            - textbox "Nama Lengkap:" [ref=f1e105]:
+              - /placeholder: "Contoh: Budi Lapangan"
+          - generic [ref=f1e106]:
+            - generic [ref=f1e107]: "Role:"
+            - combobox "Role:" [ref=f1e108]:
+              - option "REQUESTER" [selected]
+              - option "SUPERVISOR"
+              - option "DIREKTUR"
+          - generic [ref=f1e109]:
+            - generic [ref=f1e110]: "Status:"
+            - combobox "Status:" [ref=f1e111]:
+              - option "Aktif" [selected]
+              - option "Nonaktif"
+        - generic [ref=f1e112]:
+          - button "Simpan User" [ref=f1e113] [cursor=pointer]
+          - button "Bersihkan" [ref=f1e114] [cursor=pointer]
+        - table [ref=f1e116]:
+          - rowgroup [ref=f1e117]:
+            - row [ref=f1e118]:
+              - columnheader "Nomor HP" [ref=f1e119]
+              - columnheader "Nama" [ref=f1e120]
+              - columnheader "Role" [ref=f1e121]
+              - columnheader "Status" [ref=f1e122]
+              - columnheader "Aksi" [ref=f1e123]
+          - rowgroup [ref=f1e124]:
+            - row [ref=f1e125]:
+              - cell [ref=f1e126]:
+                - code [ref=f1e127]: "6283857082289"
+              - cell "Direktur" [ref=f1e128]
+              - cell "DIREKTUR" [ref=f1e129]
+              - cell "Aktif" [ref=f1e131]
+              - cell [ref=f1e133]:
+                - button "Ubah" [ref=f1e134] [cursor=pointer]
+                - button "Hapus" [ref=f1e135] [cursor=pointer]
+            - row [ref=f1e136]:
+              - cell [ref=f1e137]:
+                - code [ref=f1e138]: "6281230140199"
+              - cell "Liem Hok Lin" [ref=f1e139]
+              - cell "REQUESTER" [ref=f1e140]
+              - cell "Aktif" [ref=f1e142]
+              - cell [ref=f1e144]:
+                - button "Ubah" [ref=f1e145] [cursor=pointer]
+                - button "Hapus" [ref=f1e146] [cursor=pointer]
+            - row [ref=f1e147]:
+              - cell [ref=f1e148]:
+                - code [ref=f1e149]: "6281234567890"
+              - cell "Mandor Lapangan" [ref=f1e150]
+              - cell "REQUESTER" [ref=f1e151]
+              - cell "Aktif" [ref=f1e153]
+              - cell [ref=f1e155]:
+                - button "Ubah" [ref=f1e156] [cursor=pointer]
+                - button "Hapus" [ref=f1e157] [cursor=pointer]
+            - row [ref=f1e158]:
+              - cell [ref=f1e159]:
+                - code [ref=f1e160]: "6281231788177"
+              - cell "Manajer Operasional" [ref=f1e161]
+              - cell "SUPERVISOR" [ref=f1e162]
+              - cell "Aktif" [ref=f1e164]
+              - cell [ref=f1e166]:
+                - button "Ubah" [ref=f1e167] [cursor=pointer]
+                - button "Hapus" [ref=f1e168] [cursor=pointer]
+      - generic [ref=f1e169]:
+        - heading "4. Matriks Aturan Approval (wa_approval_rules)" [level=2] [ref=f1e170]
+        - paragraph [ref=f1e171]:
+          - text: Atur 1x approval (Supervisor) atau 2-Level (Supervisor → Direktur) per tipe transaksi, plus batas nominal opsional
+          - code [ref=f1e172]: min_amount_for_l2
+          - text: (jika > 0, nominal di atas nilai ini otomatis naik ke 2 level).
+        - generic [ref=f1e173]:
+          - generic [ref=f1e174]:
+            - generic [ref=f1e175]: "Tipe Transaksi:"
+            - textbox "Tipe Transaksi:" [ref=f1e176]:
+              - /placeholder: ALOKASI / GRN / PO / ISSUE / FINANCE
+          - generic [ref=f1e177]:
+            - generic [ref=f1e178]: "Deskripsi:"
+            - textbox "Deskripsi:" [ref=f1e179]:
+              - /placeholder: Deskripsi singkat
+          - generic [ref=f1e180]:
+            - generic [ref=f1e181]: "Jumlah Level:"
+            - combobox "Jumlah Level:" [ref=f1e182]:
+              - option "1x Approval (Level 1)" [selected]
+              - option "2-Level (L1 → L2)"
+          - generic [ref=f1e183]:
+            - generic [ref=f1e184]: "Batas Nominal ke L2 (Rp):"
+            - spinbutton "Batas Nominal ke L2 (Rp):" [ref=f1e185]: "0"
+          - generic [ref=f1e186]:
+            - generic [ref=f1e187]: "Role Level 1:"
+            - combobox "Role Level 1:" [ref=f1e188]:
+              - option "SUPERVISOR" [selected]
+              - option "DIREKTUR"
+              - option "REQUESTER"
+          - generic [ref=f1e189]:
+            - generic [ref=f1e190]: "Role Level 2:"
+            - combobox "Role Level 2:" [ref=f1e191]:
+              - option "DIREKTUR" [selected]
+              - option "SUPERVISOR"
+              - option "REQUESTER"
+          - generic [ref=f1e192]:
+            - generic [ref=f1e193]: "Status Aturan:"
+            - combobox "Status Aturan:" [ref=f1e194]:
+              - option "Aktif" [selected]
+              - option "Nonaktif"
+        - generic [ref=f1e195]:
+          - button "Simpan Aturan" [ref=f1e196] [cursor=pointer]
+          - button "Bersihkan" [ref=f1e197] [cursor=pointer]
+        - table [ref=f1e199]:
+          - rowgroup [ref=f1e200]:
+            - row [ref=f1e201]:
+              - columnheader "Tipe" [ref=f1e202]
+              - columnheader "Deskripsi" [ref=f1e203]
+              - columnheader "Level" [ref=f1e204]
+              - columnheader "Batas L2 (Rp)" [ref=f1e205]
+              - columnheader "L1 Role" [ref=f1e206]
+              - columnheader "L2 Role" [ref=f1e207]
+              - columnheader "Status" [ref=f1e208]
+              - columnheader "Aksi" [ref=f1e209]
+          - rowgroup [ref=f1e210]:
+            - row [ref=f1e211]:
+              - cell [ref=f1e212]:
+                - strong [ref=f1e213]: ALOKASI
+              - cell "Alokasi stok gudang ke proyek" [ref=f1e214]
+              - cell "1x Approval" [ref=f1e215]
+              - cell "Rp 0,00" [ref=f1e216]
+              - cell "SUPERVISOR" [ref=f1e217]
+              - cell "DIREKTUR" [ref=f1e218]
+              - cell "Aktif" [ref=f1e219]
+              - cell [ref=f1e221]:
+                - button "Ubah" [ref=f1e222] [cursor=pointer]
+            - row [ref=f1e223]:
+              - cell [ref=f1e224]:
+                - strong [ref=f1e225]: FINANCE
+              - cell "Pembayaran / Kas Keluar" [ref=f1e226]
+              - cell "2-Level" [ref=f1e227]
+              - cell "Rp 0,00" [ref=f1e228]
+              - cell "SUPERVISOR" [ref=f1e229]
+              - cell "DIREKTUR" [ref=f1e230]
+              - cell "Aktif" [ref=f1e231]
+              - cell [ref=f1e233]:
+                - button "Ubah" [ref=f1e234] [cursor=pointer]
+            - row [ref=f1e235]:
+              - cell [ref=f1e236]:
+                - strong [ref=f1e237]: GRN
+              - cell "Penerimaan barang (Goods Receipt / SJ)" [ref=f1e238]
+              - cell "1x Approval" [ref=f1e239]
+              - cell "Rp 0,00" [ref=f1e240]
+              - cell "SUPERVISOR" [ref=f1e241]
+              - cell "DIREKTUR" [ref=f1e242]
+              - cell "Aktif" [ref=f1e243]
+              - cell [ref=f1e245]:
+                - button "Ubah" [ref=f1e246] [cursor=pointer]
+            - row [ref=f1e247]:
+              - cell [ref=f1e248]:
+                - strong [ref=f1e249]: ISSUE
+              - cell "Pengeluaran material ke lapangan (Issue)" [ref=f1e250]
+              - cell "1x Approval" [ref=f1e251]
+              - cell "Rp 0,00" [ref=f1e252]
+              - cell "SUPERVISOR" [ref=f1e253]
+              - cell "DIREKTUR" [ref=f1e254]
+              - cell "Aktif" [ref=f1e255]
+              - cell [ref=f1e257]:
+                - button "Ubah" [ref=f1e258] [cursor=pointer]
+            - row [ref=f1e259]:
+              - cell [ref=f1e260]:
+                - strong [ref=f1e261]: PO
+              - cell "Purchase Order / Pembelian ke vendor" [ref=f1e262]
+              - cell "2-Level" [ref=f1e263]
+              - cell "Rp 0,00" [ref=f1e264]
+              - cell "SUPERVISOR" [ref=f1e265]
+              - cell "DIREKTUR" [ref=f1e266]
+              - cell "Aktif" [ref=f1e267]
+              - cell [ref=f1e269]:
+                - button "Ubah" [ref=f1e270] [cursor=pointer]
+      - generic [ref=f1e271]:
+        - heading "5. Monitoring Token & Log Permintaan AI" [level=2] [ref=f1e272]
+        - paragraph [ref=f1e273]: "129.597"
+        - table [ref=f1e275]:
+          - rowgroup [ref=f1e276]:
+            - row [ref=f1e277]:
+              - columnheader "Waktu" [ref=f1e278]
+              - columnheader "Modul" [ref=f1e279]
+              - columnheader "Model" [ref=f1e280]
+              - columnheader "Token" [ref=f1e281]
+              - columnheader "Masked" [ref=f1e282]
+          - rowgroup [ref=f1e283]:
+            - row [ref=f1e284]:
+              - cell "2026-12-05 19:33:40" [ref=f1e285]
+              - cell "AGEN_2_ADVISOR" [ref=f1e286]
+              - cell "openai/gpt-oss-120b" [ref=f1e287]
+              - cell [ref=f1e288]:
+                - strong [ref=f1e289]: "874"
+              - cell "Ya" [ref=f1e290]
+            - row [ref=f1e291]:
+              - cell "2026-12-05 19:33:39" [ref=f1e292]
+              - cell "AGEN_1_AUDITOR" [ref=f1e293]
+              - cell "openai/gpt-oss-120b" [ref=f1e294]
+              - cell [ref=f1e295]:
+                - strong [ref=f1e296]: "923"
+              - cell "Ya" [ref=f1e297]
+            - row [ref=f1e298]:
+              - cell "2026-12-05 19:29:12" [ref=f1e299]
+              - cell "AGEN_2_ADVISOR" [ref=f1e300]
+              - cell "openai/gpt-oss-120b" [ref=f1e301]
+              - cell [ref=f1e302]:
+                - strong [ref=f1e303]: "857"
+              - cell "Ya" [ref=f1e304]
+            - row [ref=f1e305]:
+              - cell "2026-12-05 19:29:10" [ref=f1e306]
+              - cell "AGEN_1_AUDITOR" [ref=f1e307]
+              - cell "openai/gpt-oss-120b" [ref=f1e308]
+              - cell [ref=f1e309]:
+                - strong [ref=f1e310]: "923"
+              - cell "Ya" [ref=f1e311]
+            - row [ref=f1e312]:
+              - cell "2026-12-05 19:27:18" [ref=f1e313]
+              - cell "AGEN_2_ADVISOR" [ref=f1e314]
+              - cell "openai/gpt-oss-120b" [ref=f1e315]
+              - cell [ref=f1e316]:
+                - strong [ref=f1e317]: "875"
+              - cell "Ya" [ref=f1e318]
+            - row [ref=f1e319]:
+              - cell "2026-12-05 19:27:16" [ref=f1e320]
+              - cell "AGEN_1_AUDITOR" [ref=f1e321]
+              - cell "openai/gpt-oss-120b" [ref=f1e322]
+              - cell [ref=f1e323]:
+                - strong [ref=f1e324]: "923"
+              - cell "Ya" [ref=f1e325]
+            - row [ref=f1e326]:
+              - cell "2026-12-05 19:13:55" [ref=f1e327]
+              - cell "AGEN_2_ADVISOR" [ref=f1e328]
+              - cell "openai/gpt-oss-120b" [ref=f1e329]
+              - cell [ref=f1e330]:
+                - strong [ref=f1e331]: "922"
+              - cell "Ya" [ref=f1e332]
+            - row [ref=f1e333]:
+              - cell "2026-12-05 19:13:54" [ref=f1e334]
+              - cell "AGEN_1_AUDITOR" [ref=f1e335]
+              - cell "openai/gpt-oss-120b" [ref=f1e336]
+              - cell [ref=f1e337]:
+                - strong [ref=f1e338]: "1254"
+              - cell "Ya" [ref=f1e339]
+            - row [ref=f1e340]:
+              - cell "2026-12-05 19:13:32" [ref=f1e341]
+              - cell "AGEN_2_ADVISOR" [ref=f1e342]
+              - cell "openai/gpt-oss-120b" [ref=f1e343]
+              - cell [ref=f1e344]:
+                - strong [ref=f1e345]: "909"
+              - cell "Ya" [ref=f1e346]
+            - row [ref=f1e347]:
+              - cell "2026-12-05 19:13:30" [ref=f1e348]
+              - cell "AGEN_1_AUDITOR" [ref=f1e349]
+              - cell "openai/gpt-oss-120b" [ref=f1e350]
+              - cell [ref=f1e351]:
+                - strong [ref=f1e352]: "1187"
+              - cell "Ya" [ref=f1e353]
+            - row [ref=f1e354]:
+              - cell "2026-12-05 19:00:01" [ref=f1e355]
+              - cell "AGEN_2_ADVISOR" [ref=f1e356]
+              - cell "openai/gpt-oss-120b" [ref=f1e357]
+              - cell [ref=f1e358]:
+                - strong [ref=f1e359]: "952"
+              - cell "Ya" [ref=f1e360]
+            - row [ref=f1e361]:
+              - cell "2026-12-05 18:59:59" [ref=f1e362]
+              - cell "AGEN_1_AUDITOR" [ref=f1e363]
+              - cell "openai/gpt-oss-120b" [ref=f1e364]
+              - cell [ref=f1e365]:
+                - strong [ref=f1e366]: "1190"
+              - cell "Ya" [ref=f1e367]
+            - row [ref=f1e368]:
+              - cell "2026-12-05 18:43:54" [ref=f1e369]
+              - cell "AGEN_2_ADVISOR" [ref=f1e370]
+              - cell "openai/gpt-oss-120b" [ref=f1e371]
+              - cell [ref=f1e372]:
+                - strong [ref=f1e373]: "905"
+              - cell "Ya" [ref=f1e374]
+            - row [ref=f1e375]:
+              - cell "2026-12-05 18:43:52" [ref=f1e376]
+              - cell "AGEN_1_AUDITOR" [ref=f1e377]
+              - cell "openai/gpt-oss-120b" [ref=f1e378]
+              - cell [ref=f1e379]:
+                - strong [ref=f1e380]: "1274"
+              - cell "Ya" [ref=f1e381]
+            - row [ref=f1e382]:
+              - cell "2026-12-05 18:41:32" [ref=f1e383]
+              - cell "AGEN_1_AUDITOR" [ref=f1e384]
+              - cell "openai/gpt-oss-120b" [ref=f1e385]
+              - cell [ref=f1e386]:
+                - strong [ref=f1e387]: "1047"
+              - cell "Tidak" [ref=f1e388]

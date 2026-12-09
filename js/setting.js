@@ -36,11 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.status !== 'success') { waUsersTableBody.innerHTML = '<tr><td colspan="5" class="text-center">Gagal memuat user.</td></tr>'; return; }
         waUsersTableBody.innerHTML = data.users.map(u => `
             <tr>
-                <td><code>${esc(u.phone_number)}</code></td>
-                <td>${esc(u.full_name)}</td>
-                <td><span class="badge-role badge-${esc(u.role.toLowerCase())}">${esc(u.role)}</span></td>
-                <td>${u.is_active ? '<span class="badge-status badge-aktif">Aktif</span>' : '<span class="badge-status badge-nonaktif">Nonaktif</span>'}</td>
-                <td>
+                <td class="text-left"><code>${esc(u.phone_number)}</code></td>
+                <td class="text-left">${esc(u.full_name)}</td>
+                <td class="text-left"><span class="badge-role badge-${esc(u.role.toLowerCase())}">${esc(u.role)}</span></td>
+                <td class="text-left">${u.is_active ? '<span class="badge-status badge-aktif">Aktif</span>' : '<span class="badge-status badge-nonaktif">Nonaktif</span>'}</td>
+                <td class="text-left">
                     <button type="button" class="btn btn-secondary btn-sm" data-edit-user="${esc(u.phone_number)}">Ubah</button>
                     <button type="button" class="btn btn-danger btn-sm" data-del-user="${esc(u.phone_number)}">Hapus</button>
                 </td>
@@ -68,14 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.status !== 'success') { waRulesTableBody.innerHTML = '<tr><td colspan="8" class="text-center">Gagal memuat aturan.</td></tr>'; return; }
         waRulesTableBody.innerHTML = data.rules.map(r => `
             <tr>
-                <td><strong>${esc(r.request_type)}</strong></td>
-                <td>${esc(r.description)}</td>
-                <td>${r.approval_levels === 2 ? '2-Level' : '1x Approval'}</td>
-                <td class="text-right">${rupiah(r.min_amount_for_l2)}</td>
-                <td>${esc(r.level1_role)}</td>
-                <td>${esc(r.level2_role || '-')}</td>
-                <td>${r.is_active ? '<span class="badge-status badge-aktif">Aktif</span>' : '<span class="badge-status badge-nonaktif">Nonaktif</span>'}</td>
-                <td><button type="button" class="btn btn-secondary btn-sm" data-edit-rule="${esc(r.request_type)}">Ubah</button></td>
+                <td class="text-left"><strong>${esc(r.request_type)}</strong></td>
+                <td class="text-left">${esc(r.description)}</td>
+                <td class="text-left">${r.approval_levels === 2 ? '2-Level' : '1x Approval'}</td>
+                <td class="num-right">${rupiah(r.min_amount_for_l2)}</td>
+                <td class="text-left">${esc(r.level1_role)}</td>
+                <td class="text-left">${esc(r.level2_role || '-')}</td>
+                <td class="text-left">${r.is_active ? '<span class="badge-status badge-aktif">Aktif</span>' : '<span class="badge-status badge-nonaktif">Nonaktif</span>'}</td>
+                <td class="text-left"><button type="button" class="btn btn-secondary btn-sm" data-edit-rule="${esc(r.request_type)}">Ubah</button></td>
             </tr>
         `).join('') || '<tr><td colspan="8" class="text-center">Belum ada aturan.</td></tr>';
 
@@ -156,17 +156,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         maskTableBody.innerHTML = data.masks.map(m => `
-            <tr><td>${m.real_text}</td><td><code>${m.masked_token}</code></td></tr>
+            <tr><td class="text-left">${m.real_text}</td><td class="text-left"><code>${m.masked_token}</code></td></tr>
         `).join('');
 
         totalTokensSummary.textContent = Number(data.summary.total_tokens).toLocaleString('id-ID');
         logsTableBody.innerHTML = data.logs.map(l => `
             <tr>
-                <td><small>${l.waktu}</small></td>
-                <td>${l.modul}</td>
-                <td><small>${l.model_used}</small></td>
-                <td><strong>${l.total_tokens}</strong></td>
-                <td>${l.is_masked ? 'Ya' : 'Tidak'}</td>
+                <td class="text-left"><small>${l.waktu}</small></td>
+                <td class="text-left">${l.modul}</td>
+                <td class="text-left"><small>${l.model_used}</small></td>
+                <td class="num-right"><strong>${l.total_tokens}</strong></td>
+                <td class="text-left">${l.is_masked ? 'Ya' : 'Tidak'}</td>
             </tr>
         `).join('');
     }

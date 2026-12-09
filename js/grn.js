@@ -70,19 +70,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (monitorGrnOutstandingBody) {
                 monitorGrnOutstandingBody.innerHTML = (data.outstanding_pos || []).map(item => `
-                    <tr style="border-bottom: 1px solid #e2e8f0;">
-                        <td style="padding: 8px;">
+                    <tr>
+                        <td class="text-left" style="padding: 8px;">
                             <strong>${escapeHtml(item.no_po)}</strong><br>
                             <small style="color:#64748b;">${escapeHtml(item.nama_proyek)} (${escapeHtml(item.nama_vendor)})</small>
                         </td>
-                        <td style="padding: 8px;">
+                        <td class="text-left" style="padding: 8px;">
                             <strong>${escapeHtml(item.kode_barang)}</strong> - ${escapeHtml(item.nama_barang)}
                         </td>
-                        <td style="padding: 8px; text-align: right;">${item.qty_po}</td>
-                        <td style="padding: 8px; text-align: right;">${item.qty_received}</td>
-                        <td style="padding: 8px; text-align: right; color: #dc2626; font-weight: bold;">${item.sisa_kurang}</td>
+                        <td class="num-right" style="padding: 8px;">${item.qty_po}</td>
+                        <td class="num-right" style="padding: 8px;">${item.qty_received}</td>
+                        <td class="num-right" style="padding: 8px; color: #dc2626; font-weight: bold;">${item.sisa_kurang}</td>
                     </tr>
-                `).join('') || '<tr><td colspan="5" style="padding:12px; text-align:center; color:#16a34a;">Semua item PO sudah diterima lengkap (0 kekurangan)</td></tr>';
+                `).join('') || '<tr><td colspan="5" class="text-center" style="padding:12px; color:#16a34a;">Semua item PO sudah diterima lengkap (0 kekurangan)</td></tr>';
             }
 
             monitorGrnHistoryBody.innerHTML = (data.grn_history || []).map(g => {
@@ -90,36 +90,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 const poBadgeClass = poStatus === 'COMPLETED' ? 'badge-cukup' : 'badge-kurang';
 
                 return `
-                <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 8px;">
+                <tr>
+                    <td class="text-left" style="padding: 8px;">
                         <strong>${escapeHtml(g.no_grn)}</strong><br>
                         <small style="color:#64748b;">${escapeHtml(g.tanggal_terima)}</small>
                     </td>
-                    <td style="padding: 8px;">
+                    <td class="text-left" style="padding: 8px;">
                         <div>
                             PO: <strong>${escapeHtml(g.no_po)}</strong>
                             <span class="badge ${poBadgeClass}" style="font-size: 0.7rem; padding: 2px 6px; margin-left: 4px;">${escapeHtml(poStatus)}</span>
                         </div>
                         <small style="color:#64748b;">SJ: ${escapeHtml(g.no_surat_jalan || '-')}</small> ${g.bukti_foto ? `<a href="${escapeHtml(g.bukti_foto)}" target="_blank" style="display:inline-block;margin-left:6px;padding:1px 7px;font-size:11px;font-weight:600;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;text-decoration:none;">Lihat Bukti SJ</a>` : `<span style="margin-left:6px;font-size:11px;color:#475569;">(Tanpa Foto)</span>`}
                     </td>
-                    <td style="padding: 8px;">${escapeHtml(g.daftar_item)}</td>
-                    <td style="padding: 8px; text-align: center;">
+                    <td class="text-left" style="padding: 8px;">${escapeHtml(g.daftar_item)}</td>
+                    <td class="text-center" style="padding: 8px;">
                         <span class="badge ${g.status_match === 'FULL_MATCH' ? 'badge-cukup' : 'badge-kurang'}">${escapeHtml(g.status_match)}</span>
                         ${g.bukti_foto ? `<div style="margin-top:6px;"><a href="${escapeHtml(g.bukti_foto)}" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:600; color:#2563eb; text-decoration:underline;">Lihat Bukti SJ</a></div>` : ''}
                     </td>
                 </tr>
                 `;
-            }).join('') || '<tr><td colspan="4" style="padding:12px; text-align:center;">Belum ada riwayat penerimaan barang</td></tr>';
+            }).join('') || '<tr><td colspan="4" class="text-center" style="padding:12px;">Belum ada riwayat penerimaan barang</td></tr>';
 
             monitorGrnStockBody.innerHTML = (data.inventory || []).map(item => `
-                <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 8px;"><strong>${escapeHtml(item.kode_barang)}</strong></td>
-                    <td style="padding: 8px;">${escapeHtml(item.nama_barang)}</td>
-                    <td style="padding: 8px; text-align: right; font-weight: bold;">${item.stok_gudang} ${escapeHtml(item.satuan)}</td>
-                    <td style="padding: 8px; text-align: right; color: #d97706;">${item.stok_allocated}</td>
-                    <td style="padding: 8px; text-align: right; color: #16a34a; font-weight: bold;">${item.stok_free}</td>
+                <tr>
+                    <td class="text-left" style="padding: 8px;"><strong>${escapeHtml(item.kode_barang)}</strong></td>
+                    <td class="text-left" style="padding: 8px;">${escapeHtml(item.nama_barang)}</td>
+                    <td class="num-right" style="padding: 8px; font-weight: bold;">${item.stok_gudang} ${escapeHtml(item.satuan)}</td>
+                    <td class="num-right" style="padding: 8px; color: #d97706;">${item.stok_allocated}</td>
+                    <td class="num-right" style="padding: 8px; color: #16a34a; font-weight: bold;">${item.stok_free}</td>
                 </tr>
-            `).join('') || '<tr><td colspan="5" style="padding:12px; text-align:center;">Data stok kosong</td></tr>';
+            `).join('') || '<tr><td colspan="5" class="text-center" style="padding:12px;">Data stok kosong</td></tr>';
 
         } catch (err) {
             console.error(err);
@@ -195,12 +195,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${escapeHtml(item.kode_barang || '-')}</strong></td>
-                <td>${escapeHtml(item.nama_barang || '-')}</td>
-                <td>${item.qty_po ?? 0}</td>
-                <td><strong>${item.qty_diterima ?? 0}</strong></td>
-                <td>${selisih > 0 ? '+' + selisih : selisih}</td>
-                <td><span class="badge ${badgeClass}">${escapeHtml(item.status_item)}</span></td>
+                <td class="text-left"><strong>${escapeHtml(item.kode_barang || '-')}</strong></td>
+                <td class="text-left">${escapeHtml(item.nama_barang || '-')}</td>
+                <td class="num-right">${item.qty_po ?? 0}</td>
+                <td class="num-right"><strong>${item.qty_diterima ?? 0}</strong></td>
+                <td class="num-right">${selisih > 0 ? '+' + selisih : selisih}</td>
+                <td class="text-left"><span class="badge ${badgeClass}">${escapeHtml(item.status_item)}</span></td>
             `;
             grnItemsBody.appendChild(tr);
         });

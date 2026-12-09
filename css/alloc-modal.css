@@ -139,13 +139,13 @@
   min-width: 0;
   font-size: 13px;
 }
+/* Catatan: jangan set text-align di sini (mis. pada thead tr) agar class
+   standar .text-left / .num-right pada <th> tetap berlaku (specificity). */
 .alloc-table-wrap thead tr {
   background: var(--bg-surface);
   color: var(--text-secondary);
-  text-align: left;
 }
 .alloc-table-wrap th { padding: 8px; }
-.alloc-th-qty { text-align: right; }
 .alloc-table-wrap td {
   padding: 10px 8px;
   border-bottom: 1px solid var(--bg-surface);
@@ -159,7 +159,6 @@
   color: #f1f5f9;
 }
 .alloc-cell-qty {
-  text-align: right;
   color: #fb923c;
   font-weight: 700;
 }

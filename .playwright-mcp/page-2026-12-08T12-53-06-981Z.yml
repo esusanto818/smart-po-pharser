@@ -1,0 +1,97 @@
+- generic [ref=f1e2]:
+  - complementary "Navigasi Modul" [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - generic [ref=f1e5]: 📦
+      - generic [ref=f1e6]:
+        - strong [ref=f1e7]: Smart PO Parser
+        - generic [ref=f1e8]: AI Integrator — Gudang & Keuangan
+    - navigation "Navigasi Modul" [ref=f1e9]:
+      - link "🧠 1. Smart PO & Stock 1" [ref=f1e10] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=f1e11]: 🧠
+        - generic [ref=f1e12]: 1. Smart PO & Stock
+        - generic [ref=f1e13]: "1"
+      - link "📥 2. Penerimaan (GRN)" [ref=f1e14] [cursor=pointer]:
+        - /url: grn.html
+        - generic [ref=f1e15]: 📥
+        - generic [ref=f1e16]: 2. Penerimaan (GRN)
+      - generic [ref=f1e17]:
+        - link "🏭 3. Warehouse (WHR)" [ref=f1e18] [cursor=pointer]:
+          - /url: warehouse.html
+          - generic [ref=f1e19]: 🏭
+          - generic [ref=f1e20]: 3. Warehouse (WHR)
+        - generic [ref=f1e21]:
+          - link "• Putaway (WHR)" [ref=f1e22] [cursor=pointer]:
+            - /url: warehouse.html#putaway
+            - generic [ref=f1e23]: •
+            - generic [ref=f1e24]: Putaway (WHR)
+          - link "• Master Gudang" [ref=f1e25] [cursor=pointer]:
+            - /url: warehouse.html#master
+            - generic [ref=f1e26]: •
+            - generic [ref=f1e27]: Master Gudang
+          - link "• Transfer Gudang" [ref=f1e28] [cursor=pointer]:
+            - /url: warehouse.html#transfer
+            - generic [ref=f1e29]: •
+            - generic [ref=f1e30]: Transfer Gudang
+          - link "• Stok & Riwayat" [ref=f1e31] [cursor=pointer]:
+            - /url: warehouse.html#stok
+            - generic [ref=f1e32]: •
+            - generic [ref=f1e33]: Stok & Riwayat
+          - link "• Issue Proyek" [ref=f1e34] [cursor=pointer]:
+            - /url: issue.html
+            - generic [ref=f1e35]: •
+            - generic [ref=f1e36]: Issue Proyek
+      - link "💰 4. Finance 8" [ref=f1e37] [cursor=pointer]:
+        - /url: finance.html
+        - generic [ref=f1e38]: 💰
+        - generic [ref=f1e39]: 4. Finance
+        - generic [ref=f1e40]: "8"
+      - link "⚙️ 5. Pengaturan" [ref=f1e41] [cursor=pointer]:
+        - /url: setting.html
+        - generic [ref=f1e42]: ⚙️
+        - generic [ref=f1e43]: 5. Pengaturan
+    - button "Ganti tema gelap / terang" [ref=f1e45] [cursor=pointer]:
+      - generic [ref=f1e46]: ☀️
+      - generic [ref=f1e47]: Light
+  - main [ref=f1e48]:
+    - generic [ref=f1e49]:
+      - generic [ref=f1e52]:
+        - heading "Warehouse (WHR)" [level=1] [ref=f1e53]
+        - paragraph [ref=f1e54]: Putaway GRN ke gudang, master gudang, transfer antar gudang & stok fisik per gudang (warehouse_stocks)
+      - generic [ref=f1e55]:
+        - generic [ref=f1e56]:
+          - heading "1. Antrean Putaway — GRN berstatus PENDING_WH" [level=2] [ref=f1e57]
+          - button "Refresh Data" [ref=f1e59] [cursor=pointer]
+          - table [ref=f1e61]:
+            - rowgroup [ref=f1e62]:
+              - row [ref=f1e63]:
+                - columnheader "No. GRN & Tgl" [ref=f1e64]
+                - columnheader "Ref PO & SJ" [ref=f1e65]
+                - columnheader "Item Diterima" [ref=f1e66]
+                - columnheader "Gudang Tujuan" [ref=f1e67]
+                - columnheader "Aksi" [ref=f1e68]
+            - rowgroup [ref=f1e69]:
+              - row [ref=f1e70]:
+                - cell "Tidak ada GRN menunggu putaway" [ref=f1e71]
+        - generic [ref=f1e72]:
+          - heading "2. Riwayat Putaway (Warehouse Receipt)" [level=2] [ref=f1e73]
+          - table [ref=f1e75]:
+            - rowgroup [ref=f1e76]:
+              - row [ref=f1e77]:
+                - columnheader "No. WHR & Tgl" [ref=f1e78]
+                - columnheader "Ref GRN & PO" [ref=f1e79]
+                - columnheader "Gudang" [ref=f1e80]
+                - columnheader "Item Masuk" [ref=f1e81]
+                - columnheader "Penerima / Catatan" [ref=f1e82]
+            - rowgroup [ref=f1e83]:
+              - row [ref=f1e84]:
+                - cell [ref=f1e85]:
+                  - strong [ref=f1e86]: WHR-GRN-20261206-AE86
+                  - text: 06-12-2026
+                - cell [ref=f1e87]:
+                  - text: "GRN:"
+                  - strong [ref=f1e88]: GRN-20261206-AE86
+                  - text: "PO: PO-20261205-1D37"
+                - cell "WH-UTAMA - Gudang Utama" [ref=f1e89]
+                - cell "MAT-006 x 1.00" [ref=f1e90]
+                - cell "BACKFILL MIGRASI Backfill otomatis dari GRN (migration_warehouse_whr.sql)" [ref=f1e91]: BACKFILL MIGRASIBackfill otomatis dari GRN (migration_warehouse_whr.sql)
