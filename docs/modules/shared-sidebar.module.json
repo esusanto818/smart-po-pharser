@@ -1,0 +1,46 @@
+{
+  "name": "shared-sidebar",
+  "source": "smart-po",
+  "stack": "HTML/CSS/JS",
+  "description": "Reusable left sidebar navigation with real-time badge indicators. Used by all pages in the application.",
+  "files": [
+    "css/sidebar.css",
+    "js/sidebar.js",
+    "php/get_sidebar_badges.php"
+  ],
+  "db_tables": [
+    "master_material (read: low_stock badge)",
+    "purchase_orders (read: po_waiting_grn badge)",
+    "goods_receipts (read: pending_putaway badge)",
+    "purchase_orders (read: unpaid_invoices badge)",
+    "wa_pending_approvals (read: pending_approvals badge)"
+  ],
+  "db_migrations": [],
+  "depends_on": [
+    "shared-theme-toggle",
+    "shared-auth"
+  ],
+  "needs_config": [],
+  "menu_entries": [
+    "1. Smart PO & Stock (index)",
+    "2. Penerimaan (GRN) (grn)",
+    "3. Warehouse (WHR) (warehouse)",
+    "4. Finance (finance)",
+    "5. Pengaturan (setting)"
+  ],
+  "css_tokens_used": [
+    "--bg-surface",
+    "--text-primary",
+    "--text-secondary",
+    "--accent-primary",
+    "--danger",
+    ".nav-badge",
+    ".nav-tooltip",
+    ".sidebar-brand",
+    ".sidebar-nav",
+    ".nav-group",
+    ".nav-submenu"
+  ],
+  "coupling": "high",
+  "extract_notes": "Requires separate API endpoint for badge counting. Frontend is stateless. Badge sources are simple COUNT queries on existing tables."
+}

@@ -1,0 +1,57 @@
+{
+  "name": "finance-module",
+  "source": "smart-po",
+  "stack": "HTML/CSS/JS/PHP",
+  "description": "Finance/Payment module for PO payment recording with WhatsApp approval workflow integration.",
+  "files": [
+    "finance.html",
+    "js/finance.js",
+    "php/finance.api.php",
+    "php/db.php"
+  ],
+  "db_tables": [
+    "purchase_orders (read: status, total_nilai, nama_proyek, nama_vendor)",
+    "finance_payment (write: no_bayar, po_id, jumlah, metode, tanggal_bayar, bukti_foto)",
+    "goods_receipts (read: status_match)",
+    "wa_pending_approvals (write: draft_code, status, payload_json)",
+    "wa_users (read: role, is_active for approvers)"
+  ],
+  "db_migrations": [
+    "CREATE TABLE IF NOT EXISTS finance_payments"
+  ],
+  "depends_on": [
+    "shared-sidebar",
+    "shared-theme-toggle",
+    "shared-auth",
+    "grn-process"
+  ],
+  "needs_config": [
+    "Hermes binary for WhatsApp notification",
+    "Approval rules in wa_approval_rules table"
+  ],
+  "menu_entries": [
+    "4. Finance (finance)"
+  ],
+  "css_tokens_used": [
+    ".badge-barang",
+    ".badge-bayar",
+    ".btn-bayar",
+    ".aging-label",
+    ".table-responsive",
+    ".card"
+  ],
+  "api_endpoints": [
+    "GET ?action=load → summary, po_open, history",
+    "POST ?action=confirm → Record payment & create draft WA approval"
+  ],
+  "workflow": [
+    "1. User clicks 'Bayar' button on PO table",
+    "2. Backend records payment in finance_payments",
+    "3. Creates draft in wa_pending_approvals with request_type='FINANCE'",
+    "4. Sends WhatsApp notification to approvers based on wa_approval_rules",
+    "5. Approver replies SETUJU|TOLAK + draft code",
+    "6. wa_approve.php processes approval (not relevant for READ-ONLY)"
+  ],
+  "coupling": "high",
+  "extract_notes": "Uses dynamic approval rules from wa_approval_rules table. Supports 1-level or 2-level approval based on amount threshold. Draft code format: DRAF-XXXX. Payment number format: BYR-YYYYMMDD-XXXX. Must integrate with WhatsApp Hermes gateway for notifications."
+}

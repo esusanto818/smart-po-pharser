@@ -1,0 +1,31 @@
+{
+  "name": "shared-auth",
+  "source": "smart-po",
+  "stack": "PHP",
+  "description": "WhatsApp-based authentication and approval workflow. Uses wa_users table for user management and role-based approval system.",
+  "files": [
+    "php/wa_approve.php",
+    "php/wa_submit_sj.php",
+    "php/wa_bridge.php",
+    "php/wa_bridge_hook.php",
+    "php/wa_approval_setting.php"
+  ],
+  "db_tables": [
+    "wa_users (read/write: phone_number, full_name, role, is_active)",
+    "wa_approval_rules (read/write: request_type, approval_levels, level1_role, level2_role, min_amount_for_l2)",
+    "wa_pending_approvals (read/write: draft_code, status, payload_json, required_levels, current_level)"
+  ],
+  "db_migrations": [],
+  "depends_on": [],
+  "needs_config": [
+    "Hermes binary path: /home/myadmin/.npm-global/bin/hermes",
+    "WhatsApp gateway integration"
+  ],
+  "menu_entries": [
+    "5. Pengaturan → WA Users Management",
+    "5. Pengaturan → Approval Rules Matrix"
+  ],
+  "css_tokens_used": [],
+  "coupling": "medium",
+  "extract_notes": "Protected CLI entry points: wa_submit_sj.php and wa_approve.php. Must NOT alter status keywords (OK_SUBMITTED, DITOLAK, DUPLIKAT, DUPLIKAT_DRAF, TIDAK_COCOK, WARNING, DRAF-XXXX). Critical for Hermes WhatsApp integration."
+}

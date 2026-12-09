@@ -1,0 +1,91 @@
+{
+  "name": "smart-po-stock",
+  "source": "smart-po",
+  "stack": "HTML/CSS/JS/PHP",
+  "description": "Smart PO & Stock Checker - Primary input module for material requests, stock checking, and Purchase Order creation with AI-powered extraction.",
+  "files": [
+    "index.html",
+    "js/app.js",
+    "js/alloc_modal.js",
+    "js/sidebar.js",
+    "php/extract_po.php",
+    "php/release_po.php",
+    "php/get_dashboard_data.php",
+    "php/export_stock_csv.php",
+    "php/get_allocation_detail.php",
+    "php/db.php",
+    "php/privacy.guard.php"
+  ],
+  "db_tables": [
+    "master_material (read/write: stok_gudang, stok_allocated)",
+    "purchase_orders (write: no_po, nama_proyek, nama_vendor, status, total_nilai)",
+    "purchase_order_items (write: kode_barang, qty, harga_satuan, subtotal)",
+    "stock_allocations (write: no_alokasi, nama_proyek, kode_barang, qty, satuan)",
+    "rab_proyek (read: nama_proyek, kode_barang, qty_anggaran, qty_terpakai)",
+    "ai_usage_logs (write: token logging)",
+    "ai_error_logs (write: error logging)",
+    "ai_settings (read: model config)"
+  ],
+  "db_migrations": [
+    "ALTER TABLE master_material ADD COLUMN IF NOT EXISTS stok_allocated NUMERIC DEFAULT 0",
+    "CREATE TABLE IF NOT EXISTS stock_allocations"
+  ],
+  "depends_on": [
+    "shared-sidebar",
+    "shared-theme-toggle",
+    "shared-ai-client",
+    "shared-auth",
+    "shared-ai-client"
+  ],
+  "needs_config": [
+    "AI model configuration in ai_settings table",
+    "Data masking rules in ai_masking_rules table"
+  ],
+  "menu_entries": [
+    "1. Smart PO & Stock (index)"
+  ],
+  "css_tokens_used": [
+    ".badge-cukup",
+    ".badge-kurang",
+    ".badge-tidak-ada",
+    ".advisor-box.AMAN",
+    ".advisor-box.PERINGATAN",
+    ".advisor-box.KRITIS",
+    ".card",
+    ".btn-primary",
+    ".btn-success",
+    ".btn-secondary",
+    ".table-responsive",
+    ".meta-grid",
+    ".ai-eval-box"
+  ],
+  "ai": {
+    "model": "configurable (Groq: openai/gpt-oss-120b primary, llama-3.1-8b-instant fallback)",
+    "prompt_files": [
+      "php/extract_po.php (promptAgen1 lines 181-196)",
+      "php/extract_po.php (promptAgen2 lines 319-334)"
+    ],
+    "input": "Raw text description of project needs or image of delivery note",
+    "output_schema": {
+      "nama_proyek": "string|null",
+      "tanggal_kirim": "YYYY-MM-DD|null",
+      "nama_vendor": "string|null",
+      "total_estimasi_harga": "number",
+      "items": [
+        {
+          "kode_barang": "string|null",
+          "nama_barang": "string",
+          "qty_diminda": "number",
+          "qty_alokasi": "number",
+          "satuan": "string",
+          "stok_gudang": "number",
+          "harga_satuan": "number",
+          "subtotal": "number",
+          "status_stok": "STOK_CUKUP|STOK_KURANG|TIDAK_TERDAFTAR"
+        }
+      ]
+    }
+  },
+  "coupling": "high",
+  "extract_notes": "Most complex module due to AI integration. Two buttons: Setujui & Alokasi Stok (ALLOCATE_STOCK) or Release PO (RELEASE_PO). Requires data masking table for privacy. Project name is mandatory - locked if not provided."
+}

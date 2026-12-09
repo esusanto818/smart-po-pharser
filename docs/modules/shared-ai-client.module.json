@@ -1,0 +1,45 @@
+{
+  "name": "shared-ai-client",
+  "source": "smart-po",
+  "stack": "PHP",
+  "description": "Multi-model AI client with chain-of-responsibility fallback, token logging, and error handling. Supports configurable primary/fallback models per module.",
+  "files": [
+    "php/ai.client.php",
+    "php/config.php"
+  ],
+  "db_tables": [
+    "ai_settings (read: api_url, api_key, model configs)",
+    "ai_usage_logs (write: token usage)",
+    "ai_error_logs (write: error logs)",
+    "ai_masking_rules (read: privacy guard)"
+  ],
+  "db_migrations": [
+    "INSERT INTO ai_settings",
+    "CREATE TABLE ai_usage_logs IF NOT EXISTS",
+    "CREATE TABLE ai_error_logs IF NOT EXISTS"
+  ],
+  "depends_on": [
+    "shared-auth"
+  ],
+  "needs_config": [
+    "AI_API_URL environment variable or database setting",
+    "AI_API_KEY environment variable or database setting",
+    "ai_model_primary (default: openai/gpt-oss-120b)",
+    "ai_model_fallback (default: llama-3.1-8b-instant)",
+    "advisor_tone_instruction"
+  ],
+  "menu_entries": [],
+  "css_tokens_used": [],
+  "ai": {
+    "model": "configurable (Groq, OpenAI, NVIDIA NIM compatible)",
+    "prompt_files": [
+      "php/extract_po.php (promptAgen1, promptAgen2)",
+      "php/process_grn.php (OCR prompt lines 199-205)",
+      "php/process_issue.php (issue audit prompt lines 203-205)"
+    ],
+    "input": "JSON via API, text, or image (base64)",
+    "output_schema": "JSON object with configurable schema per module"
+  },
+  "coupling": "high",
+  "extract_notes": "Critical dependency for all AI-enabled modules. Must maintain AI settings table schema and API endpoint compatibility. Fallback chain must be preserved."
+}

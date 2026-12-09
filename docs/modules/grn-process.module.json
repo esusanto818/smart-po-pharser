@@ -1,0 +1,84 @@
+{
+  "name": "grn-process",
+  "source": "smart-po",
+  "stack": "HTML/CSS/JS/PHP",
+  "description": "Goods Receipt & 3-Way Matching with AI-powered OCR for Surat Jalan processing (text and image).",
+  "files": [
+    "grn.html",
+    "js/grn.js",
+    "php/process_grn.php",
+    "php/db.php"
+  ],
+  "db_tables": [
+    "purchase_orders (read: status, total_nilai)",
+    "purchase_order_items (read/write: qty_po, qty_terima, selisih)",
+    "goods_receipts (write: no_grn, po_id, no_surat_jalan, status_match, bukti_foto)",
+    "goods_receipt_items (write: grn_id, kode_barang, qty_po, qty_diterima, selisih)",
+    "master_material (read/write: stok_gudang)",
+    "ai_usage_logs (write: token logging)"
+  ],
+  "db_migrations": [
+    "ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS bukti_foto TEXT",
+    "ALTER TABLE master_material ADD COLUMN IF NOT EXISTS stok_allocated NUMERIC DEFAULT 0"
+  ],
+  "depends_on": [
+    "shared-sidebar",
+    "shared-theme-toggle",
+    "shared-ai-client",
+    "shared-auth",
+    "shared-ai-client"
+  ],
+  "needs_config": [
+    "AI Vision API endpoint and key for OCR",
+    "Model: qwen/qwen3.8-27b"
+  ],
+  "menu_entries": [
+    "2. Penerimaan (GRN) (grn)"
+  ],
+  "css_tokens_used": [
+    ".badge-cukup",
+    ".badge-kurang",
+    ".badge-tidak-ada",
+    ".btn-primary",
+    ".btn-success",
+    ".table-responsive",
+    ".card",
+    ".ai-eval-box",
+    ".status-match-FULL_MATCH",
+    ".status-match-PARTIAL_MATCH",
+    ".status-match-OVER_DELIVERY"
+  ],
+  "ai": {
+    "model": "qwen/qwen3.8-27b (Vision/OCR)",
+    "prompt_files": [
+      "php/process_grn.php (lines 199-205)"
+    ],
+    "input": "Raw text of delivery note report or image of Surat Jalan",
+    "output_schema": {
+      "no_surat_jalan": "string|null",
+      "no_po": "string|null",
+      "items": [
+        {
+          "nama_barang": "string",
+          "kode_barang": "string|null",
+          "qty": "number"
+        }
+      ]
+    }
+  },
+  "cli_protected_endpoints": [
+    "php/wa_submit_sj.php",
+    "php/wa_approve.php"
+  ],
+  "required_status_keywords": [
+    "OK_SUBMITTED",
+    "DITOLAK",
+    "DUPLIKAT",
+    "DUPLIKAT_DRAF",
+    "TIDAK_COCOK",
+    "WARNING",
+    "DRAF-XXXX"
+  ],
+  "coupling": "high",
+  "extract_notes": "Uses Hermes WhatsApp integration. Protected CLI entry points must NOT be altered. Status keywords are parsed by Hermes for WhatsApp replies. Anti-duplicate check on no_surat_jalan is critical."
+}

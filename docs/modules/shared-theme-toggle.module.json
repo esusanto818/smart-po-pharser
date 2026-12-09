@@ -1,0 +1,27 @@
+{
+  "name": "shared-theme-toggle",
+  "source": "smart-po",
+  "stack": "HTML/CSS/JS",
+  "description": "Dark/Light theme toggle mechanism with localStorage persistence. Default theme is Dark.",
+  "files": [
+    "css/theme.css",
+    "js/theme.js"
+  ],
+  "db_tables": [],
+  "db_migrations": [],
+  "depends_on": [],
+  "needs_config": [],
+  "menu_entries": [
+    "Footer sidebar on all pages"
+  ],
+  "css_tokens_used": [
+    "--bg-page",
+    "--bg-surface",
+    "--bg-surface-alt",
+    "--text-primary",
+    "--text-secondary",
+    ".theme-toggle"
+  ],
+  "coupling": "high",
+  "extract_notes": "Pure frontend module. No backend dependencies. Self-contained with CSS variables and JS toggle logic."
+}
