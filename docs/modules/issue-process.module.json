@@ -24,6 +24,10 @@
     "shared-auth",
     "smart-po-stock"
   ],
+  "schema_in_code": [
+    ["material_issues", "php/process_issue.php", 8],
+    ["material_issue_items", "php/process_issue.php", 17]
+  ],
   "needs_config": [
     "AI model configuration"
   ],
