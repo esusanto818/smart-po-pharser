@@ -17,9 +17,7 @@
     "master_material",
     "ai_usage_logs"
   ],
-  "db_migrations": [
-    "ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS bukti_foto TEXT"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
@@ -27,7 +25,11 @@
     "shared-auth"
   ],
   "schema_in_code": [
-    ["goods_receipts", "php/process_grn.php", 483]
+    {
+      "table": "goods_receipts",
+      "file": "php/process_grn.php",
+      "line": 483
+    }
   ],
   "needs_config": [
     "AI Vision API endpoint and key for OCR",

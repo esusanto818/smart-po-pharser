@@ -26,10 +26,7 @@
     "ai_error_logs",
     "ai_settings"
   ],
-  "db_migrations": [
-    "ALTER TABLE master_material ADD COLUMN IF NOT EXISTS stok_allocated NUMERIC DEFAULT 0",
-    "CREATE TABLE IF NOT EXISTS stock_allocations"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
@@ -37,8 +34,16 @@
     "shared-auth"
   ],
   "schema_in_code": [
-    ["master_material", "php/release_po.php", 50],
-    ["stock_allocations", "php/release_po.php", 52]
+    {
+      "table": "master_material",
+      "file": "php/release_po.php",
+      "line": 50
+    },
+    {
+      "table": "stock_allocations",
+      "file": "php/release_po.php",
+      "line": 52
+    }
   ],
   "needs_config": [
     "AI model configuration in ai_settings table",

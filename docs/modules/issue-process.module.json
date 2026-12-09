@@ -25,8 +25,16 @@
     "smart-po-stock"
   ],
   "schema_in_code": [
-    ["material_issues", "php/process_issue.php", 8],
-    ["material_issue_items", "php/process_issue.php", 17]
+    {
+      "table": "material_issues",
+      "file": "php/process_issue.php",
+      "line": 8
+    },
+    {
+      "table": "material_issue_items",
+      "file": "php/process_issue.php",
+      "line": 17
+    }
   ],
   "needs_config": [
     "AI model configuration"

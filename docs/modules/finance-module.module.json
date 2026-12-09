@@ -16,9 +16,7 @@
     "wa_pending_approvals",
     "wa_users"
   ],
-  "db_migrations": [
-    "CREATE TABLE IF NOT EXISTS finance_payments"
-  ],
+  "db_migrations": [],
   "depends_on": [
     "shared-sidebar",
     "shared-theme-toggle",
@@ -26,7 +24,11 @@
     "grn-process"
   ],
   "schema_in_code": [
-    ["finance_payments", "php/finance.api.php", 17]
+    {
+      "table": "finance_payments",
+      "file": "php/finance.api.php",
+      "line": 17
+    }
   ],
   "needs_config": [
     "Hermes binary for WhatsApp notification",
