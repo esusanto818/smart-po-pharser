@@ -173,6 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `).join("");
 
             // Tabel 3: Sisa Material Proyek Belum Di-Issue (per proyek x material)
+            // Key sudah_keluar dari backend: "proyek_norm|KODE_NORM" (sama dgn projKey|kodeKey)
             if (sisaProyekBody) {
                 const rows = [];
                 for (const item of projAllocData) {
@@ -183,12 +184,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         const namaProyek = (proj && proj.nama_proyek) || "";
                         const total = parseFloat(proj.qty) || 0;
                         if (total <= 0) continue;
-                        const histKey = Object.keys(issueHistoryPerProj).find(k => {
-                            const i = k.lastIndexOf("|");
-                            return (k.slice(0, i) || "").toLowerCase().trim() === namaProyek.toLowerCase().trim()
-                                && (k.slice(i + 1) || "").toUpperCase() === kode.toUpperCase();
-                        });
-                        const sudah = histKey ? (parseFloat(issueHistoryPerProj[histKey]) || 0) : 0;
+                        const histKey = projKey(namaProyek) + "|" + kodeKey(kode);
+                        const sudah = parseFloat(issueHistoryPerProj[histKey]) || 0;
                         const sisa = Math.max(0, total - sudah);
                         if (sisa <= 0 && sudah <= 0) continue;
                         rows.push({ namaProyek, kode, nama, total, sudah, sisa, satuan });

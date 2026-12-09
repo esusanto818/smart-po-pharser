@@ -311,6 +311,53 @@ try {
         }
         $audit["is_kirim_sisa"] = $isKirimSisa;
 
+        // AUTO-INCLUDE: jika mode "kirim sisa" aktif dan nama_proyek valid,
+        // pastikan SEMUA item alokasi milik proyek tsb ikut masuk (mis. MAT-005,
+        // MAT-006 milik "Gedung A" yang tidak disebut eksplisit di teks/AI).
+        if ($isKirimSisa && $namaProyekLower !== "") {
+            $existingKode = [];
+            foreach ($audit["items"] as $it) {
+                $existingKode[strtoupper(trim($it["kode_barang"] ?? ""))] = true;
+            }
+            // Ambil semua alokasi untuk proyek ini dari stock_allocations (exact match)
+            $allAllocStmt = $pdo->prepare("
+                SELECT UPPER(TRIM(sa.kode_barang)) AS kode_norm, sa.kode_barang, sa.nama_proyek,
+                       SUM(sa.qty) AS total_alokasi, MAX(sa.satuan) AS satuan,
+                       COALESCE(mm.nama_barang, sa.kode_barang) AS nama_barang
+                FROM stock_allocations sa
+                LEFT JOIN master_material mm ON UPPER(TRIM(mm.kode_barang)) = UPPER(TRIM(sa.kode_barang))
+                WHERE sa.qty > 0 AND LOWER(TRIM(sa.nama_proyek)) = :pn
+                GROUP BY UPPER(TRIM(sa.kode_barang)), sa.kode_barang, sa.nama_proyek, COALESCE(mm.nama_barang, sa.kode_barang)
+                ORDER BY 1
+            ");
+            $allAllocStmt->execute([':pn' => $namaProyekLower]);
+            foreach ($allAllocStmt->fetchAll(PDO::FETCH_ASSOC) as $ar) {
+                $kodeNorm = $ar['kode_norm'];
+                if (isset($existingKode[$kodeNorm])) continue; // sudah ada dari AI
+                $sudahKeluarIni = floatval($alreadyIssued[$namaProyekLower . '|' . $kodeNorm] ?? 0);
+                $totalAlokasi = floatval($ar['total_alokasi']);
+                $sisaAlokasi = max(0, $totalAlokasi - $sudahKeluarIni);
+
+                // stok fisik material
+                $stokRow = $pdo->prepare("SELECT stok_gudang FROM master_material WHERE UPPER(TRIM(kode_barang)) = :k");
+                $stokRow->execute([':k' => $kodeNorm]);
+                $stokFisik = floatval(($stokRow->fetch(PDO::FETCH_ASSOC))['stok_gudang'] ?? 0);
+
+                $audit["items"][] = [
+                    "kode_barang"      => $ar['kode_barang'],
+                    "nama_barang"      => $ar['nama_barang'],
+                    "qty_diminta"      => $sisaAlokasi,
+                    "persentase"       => null,
+                    "ambil_semua_sisa" => ($sisaAlokasi > 0),
+                    "total_alokasi"    => $totalAlokasi,
+                    "sudah_keluar"     => $sudahKeluarIni,
+                    "sisa_alokasi"     => $sisaAlokasi,
+                    "stok_gudang"      => $stokFisik,
+                    "satuan"           => $ar['satuan'] ?? "",
+                ];
+            }
+        }
+
         // Add metadata for client-side processing
         $audit["model_used"] = $resAi["model_used"];
         $audit["issue_history_per_proj"] = $alreadyIssued;
