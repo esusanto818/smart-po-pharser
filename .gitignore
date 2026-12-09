@@ -7,3 +7,6 @@ uploads/
 .claude/settings.local.json
 php/db.php
 .env
+.playwright-mcp/
+.claude/backups/
+backups/
