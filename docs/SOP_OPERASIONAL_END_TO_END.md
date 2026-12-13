@@ -1,29 +1,17 @@
-# SOP & PANDUAN OPERASIONAL END-TO-END SMART PO PARSER & AI INTEGRATOR
+# ARSITEKTUR LOGIKA SISTEM, RELASI ANTAR-MODUL & SOP KOREKSI
+**Sistem:** Smart PO Parser & AI Integrator | **Database:** PostgreSQL (`ai_integrator_test`)
 
-## 1. Peran User (Manajemen User - users.html)
-- **REQUESTER**: Pengaju lapangan (Kebutuhan proyek, PO, GRN/SJ, Issue, QC, Retur).
-- **SUPERVISOR**: Approver Level 1 (Verifikasi Alokasi, PO, GRN, Issue, Finance L1).
-- **DIREKTUR**: Approver Level 2 (Verifikasi berjenjang setelah lulus Level 1).
+## 1. Peta Relasi & Aliran Data Antar-Modul
+- **Master Material & RAB Proyek** -> Menjadi **Data Pembanding** plafon harga dan validasi nama/kode barang (`MAT-xxx - Nama Material`) di seluruh modul.
+- **Modul 1 (Smart PO & Alokasi)** -> Jika `Stock Free >= Qty`, menghasilkan **Alokasi Proyek** (`stock_allocations`) sebagai **Kuota Maksimal** bagi Modul Issue. Jika `Stock Free < Qty`, menghasilkan **Purchase Order (PO)** (`OPEN` -> `RELEASED`) sebagai **Data Pembanding** bagi Modul GRN.
+- **Modul 2 (GRN / Penerimaan)** -> Membandingkan `Qty SJ` vs `Sisa PO`. Jika `Qty SJ > Sisa PO` (*Over-Delivery*), sistem menahan transaksi dan memberi **Opsi 1** (Terima sesuai sisa PO + Auto-Retur kelebihan) atau **Opsi 2** (Tolak SJ). GRN sah menjadi **Data Awal** bagi Putaway (WHR).
+- **Modul 3 (Putaway WHR & QC Inspection)** -> Memecah kuantitas WHR menjadi `Qty Bagus` (menambah `warehouse_stocks` siap pakai) dan `Qty Jelek` (menahan stok & memicu **Data Awal Retur Vendor**).
+- **Modul 4 (Issue Material)** -> Memvalidasi 2 lapis: `Qty Keluar <= Sisa Alokasi Proyek` dan `Qty Keluar <= Stok Fisik Gudang`. Jika belum dialokasikan, sistem **menolak otomatis (`DITOLAK_ALOKASI`)**. Setelah disetujui SPV (`PENDING_L1` -> `APPROVED`), memotong stok fisik dan mencatat mutasi kronologis pada **Kartu Monitoring Alokasi per Proyek**.
+- **Modul 5 (Retur Vendor)** -> Siklus status `SIAP_KIRIM` -> `TUNGGU_PENGGANTI` (memunculkan **Warning Retur Berjalan** di Finance) -> `SELESAI_DIGANTI` (ganti fisik barang) atau `SELESAI_POTONG_NOTA` (otomatis memotong sisa tagihan PO di Modul Finance sebesar `Qty Retur x Harga PO`).
+- **Modul 6 (Finance & Approval Berjenjang)** -> Memvalidasi pembayaran terhadap `Sisa Tagihan Bersih` (setelah potongan nota retur) dan menjalankan approval berjenjang `PENDING_L1` (**SUPERVISOR**) -> `PENDING_L2` (**DIREKTUR**) -> `APPROVED` (**LUNAS**).
 
-## 2. Alur Standar Operasional
-1. **Kebutuhan Proyek -> Alokasi atau PO**:
-   - WA: `"butuh untuk proyek merr semen gresik pcc 40kg 100 sak"`
-   - Jika Stock Free cukup -> konfirmasi `"ya alokasikan"` (masuk `stock_allocations`).
-   - Jika Stock Free kurang -> konfirmasi `"ya buat po"` -> `"gabung po <NO_PO>"` (opsional) -> `"release po <NO_PO>"`.
-2. **Penerimaan Barang (GRN)**:
-   - Kirim foto Surat Jalan ke WhatsApp Hermes.
-   - Jika Over-Delivery (`qty > sisa PO`), balas **`1`** (Terima sesuai sisa PO + Auto-Retur kelebihan) atau **`2`** (Tolak SJ).
-3. **Putaway WHR & QC Inspection**:
-   - Web `Warehouse -> Putaway (WHR)` untuk menerbitkan nomor `WHR-...`.
-   - WA QC: `"qc WHR-20261213-XXXX bagus 95 jelek 5 alasan sak robek"`.
-4. **Issue Material ke Proyek**:
-   - Wajib memiliki saldo pada Alokasi Proyek (`Total Alokasi - Total Issue >= Qty Keluar`).
-   - WA: `"issue proyek merr semen gresik pcc 40kg 40 sak penerima pak budi"`.
-   - Approval SPV via WA (balas `1`) atau Desktop (`Verifikasi Masuk` -> `Setuju`).
-   - Pantau riwayat kronologis di **Kartu Monitoring Alokasi & Issue per Proyek** (`index.html`).
-5. **Retur Vendor & Potong Nota**:
-   - WA: `"buat retur WHR-20261213-XXXX reject qc MAT-001 qty 5 alasan sak robek"`.
-   - Selesaikan retur ke `SELESAI_DIGANTI` (ganti barang) atau `SELESAI_POTONG_NOTA` (potong tagihan).
-6. **Pembayaran Finance & Approval Berjenjang**:
-   - Modul `4. Finance` otomatis memotong sisa tagihan PO jika ada retur `SELESAI_POTONG_NOTA`.
-   - Persetujuan berjenjang mengikuti **Matriks Aturan Approval** (`SUPERVISOR` Level 1 -> `DIREKTUR` Level 2).
+## 2. Mekanisme Perbaikan & Koreksi Data
+1. **Kesalahan Input Sebelum Approval (`PENDING_L1` / `PENDING_L2`):** Approver (Supervisor/Direktur) cukup menekan **Tolak** (via Desktop `Verifikasi Masuk` atau balas `2` di WhatsApp), lalu Requester menginput ulang data yang benar.
+2. **Kesalahan Qty pada PO `OPEN`:** Edit langsung pada detail PO atau gabungkan (`merge_po`) sebelum status diubah menjadi `RELEASED`.
+3. **Kelebihan / Kerusakan Barang Setelah GRN:** Diproses melalui dokumen **Retur Vendor** (`OVER_DELIVERY` atau `REJECT_QC`) dengan penyelesaian `SELESAI_DIGANTI` atau `SELESAI_POTONG_NOTA`.
+4. **Kekurangan Kuota Alokasi Proyek:** Ajukan permintaan kebutuhan baru untuk proyek & material yang sama; sistem otomatis mencatatnya sebagai **Tambah Alokasi** pada Kartu Monitoring tanpa menghapus riwayat awal.
