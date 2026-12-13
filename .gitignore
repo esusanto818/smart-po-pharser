@@ -10,3 +10,4 @@ php/db.php
 .playwright-mcp/
 .claude/backups/
 backups/
+php/config.php
