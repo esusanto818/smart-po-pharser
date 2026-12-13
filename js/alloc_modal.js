@@ -87,19 +87,6 @@
             </tr>`).join("")
         : `<tr><td colspan="4" class="text-center alloc-cell-empty">Belum ada alokasi proyek terkunci (100% Stok Free).</td></tr>`;
 
-      // Referensi kuota RAB proyek
-      const rabHtml = (data.rab && data.rab.length > 0)
-        ? `<div class="alloc-rab-block">
-             <div class="alloc-section-title">Referensi Kuota RAB Proyek</div>
-             <div class="alloc-rab-list">${data.rab.map(r => `
-               <div class="alloc-rab-item">
-                 <span>Proyek <strong>${esc(r.nama_proyek)}</strong></span>
-                 <span>Terpakai: <strong>${parseFloat(r.qty_terpakai).toFixed(2)}</strong> / Anggaran: <strong>${parseFloat(r.qty_anggaran).toFixed(2)} ${satuan}</strong></span>
-               </div>`).join("")}
-             </div>
-           </div>`
-        : "";
-
       bodyEl.innerHTML = `
         <div class="alloc-summary-grid">
           <div class="alloc-stat-card">
@@ -128,8 +115,7 @@
             </thead>
             <tbody>${allocRowsHtml}</tbody>
           </table>
-        </div>
-        ${rabHtml}`;
+        </div>`;
     } catch (err) {
       bodyEl.innerHTML = `<div class="alloc-error">Error: ${esc(err.message)}</div>`;
     }

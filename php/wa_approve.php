@@ -75,7 +75,7 @@ try {
     $reqPhone = $draft['requester_phone'];
 
     if ($action === 'TOLAK') {
-        $pdo->prepare("UPDATE wa_pending_approvals SET status = 'REJECTED', approved_by = :spv, approved_at = NOW() WHERE draft_code = :c")
+        $pdo->prepare("UPDATE wa_pending_approvals SET status = 'REJECTED', level1_approved_by = :spv, level1_approved_at = NOW() WHERE draft_code = :c")
             ->execute([':spv' => $sender, ':c' => $draftCode]);
         $pdo->commit();
 
@@ -172,7 +172,7 @@ try {
 
     $pdo->prepare("
         UPDATE wa_pending_approvals
-        SET status = 'APPROVED', approved_l1_by = :spv, approved_by = :spv, approved_l1_at = NOW(), approved_at = NOW()
+        SET status = 'APPROVED', approved_l1_by = :spv, level1_approved_by = :spv, approved_l1_at = NOW(), level1_approved_at = NOW()
         WHERE draft_code = :c
     ")->execute([':spv' => $sender, ':c' => $draftCode]);
 

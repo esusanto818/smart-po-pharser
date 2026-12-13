@@ -81,17 +81,60 @@ $stmt->execute($params);
 $candidates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $matched = null;
+$excessQty = 0.0;
+$forceAcceptSisa = (($argv[8] ?? '') === 'ACCEPT_SISA');
+
 foreach ($candidates as $row) {
     $sisa = (float)$row['qty_po'] - (float)$row['sudah_masuk'];
-    if ($sisa > 0 && $qtyTerima <= $sisa + 0.0001) {
+    if ($sisa > 0) {
         $matched = $row;
+        if ($qtyTerima > $sisa + 0.0001) {
+            $excessQty = $qtyTerima - $sisa;
+            if (!$forceAcceptSisa) {
+                $cacheChoice = [
+                    'req_phone'  => $reqPhone,
+                    'cache_img'  => $cacheImg,
+                    'no_sj'      => $noSj,
+                    'no_po'      => $row['no_po'],
+                    'nama_barang'=> $row['nama_barang'],
+                    'kode_barang'=> $row['kode_barang'],
+                    'satuan'     => $row['satuan'],
+                    'qty_po'     => (float)$row['qty_po'],
+                    'sudah_masuk'=> (float)$row['sudah_masuk'],
+                    'sisa_po'    => $sisa,
+                    'qty_kirim'  => $qtyTerima,
+                    'excess_qty' => $excessQty,
+                    'tgl_terima' => $tglTerima
+                ];
+                file_put_contents("/tmp/hermes_over_delivery_{$reqPhone}.json", json_encode($cacheChoice));
+                echo "⚠️ *TERDETEKSI LEBIH KIRIM (OVER-DELIVERY)*\n"
+                   . "No. PO: *{$row['no_po']}* | No. SJ: *{$noSj}*\n"
+                   . "Item: *{$row['kode_barang']} - {$row['nama_barang']}*\n"
+                   . "Sisa Kuota PO: *{$sisa} {$row['satuan']}* | Dikirim: *{$qtyTerima} {$row['satuan']}* (+{$excessQty} {$row['satuan']})\n\n"
+                   . "Pilih tindakan (sama seperti desktop):\n"
+                   . "*1* - Terima Sesuai Sisa PO ({$sisa} {$row['satuan']}) & Auto-Retur Kelebihan (+{$excessQty} {$row['satuan']})\n"
+                   . "*2* - Tolak Seluruh Surat Jalan";
+                exit(0);
+            }
+            $qtyTerima = $sisa;
+        }
         break;
     }
 }
 
 if (!$matched) {
-    echo "TIDAK_COCOK: Tidak ditemukan PO aktif dengan sisa kuota mencukupi untuk barang '$itemQuery' (qty: $qtyTerima).\n";
+    echo "TIDAK_COCOK: Tidak ditemukan PO aktif dengan sisa kuota untuk barang '$itemQuery' (qty: $qtyTerima).\n";
     exit(1);
+}
+
+$autoReturNote = '';
+if ($excessQty > 0 && $forceAcceptSisa) {
+    $noRetur = 'RTR-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+    $insR = $pdo->prepare("INSERT INTO vendor_returns (no_retur, po_id, no_po, no_surat_jalan, nama_proyek, nama_vendor, jenis_retur, potong_stok, status_retur) VALUES (:nr, :pid, :npo, :nsj, :pry, :vnd, 'OVER_DELIVERY', FALSE, 'SIAP_KIRIM') RETURNING id");
+    $insR->execute([':nr' => $noRetur, ':pid' => $matched['po_id'], ':npo' => $matched['no_po'], ':nsj' => $noSj, ':pry' => $matched['nama_proyek'] ?? '', ':vnd' => $matched['nama_vendor'] ?? 'Vendor']);
+    $rId = intval($insR->fetchColumn());
+    $pdo->prepare("INSERT INTO vendor_return_items (retur_id, kode_barang, nama_barang, qty_retur, satuan, alasan_detail) VALUES (:rid, :kd, :nm, :qty, :sat, 'Over-Delivery via WA GRN')")->execute([':rid' => $rId, ':kd' => $matched['kode_barang'], ':nm' => $matched['nama_barang'], ':qty' => $excessQty, ':sat' => $matched['satuan']]);
+    $autoReturNote = " | OVER-DELIVERY +{$excessQty} {$matched['satuan']} otomatis dicatat ke Retur {$noRetur}";
 }
 
 $qtyPo       = (float)$matched['qty_po'];

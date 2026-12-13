@@ -1,7 +1,9 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 require_once 'ai.client.php';
+require_once 'json_parser.php';
 require_once 'privacy.guard.php';
+require_once __DIR__ . '/fallback_parser.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -90,7 +92,8 @@ function getRelevantInventory($pdo, $userText, $limit = 25) {
 
     $whereClause = implode(' OR ', $conditions);
     $sql = "SELECT DISTINCT kode_barang, nama_barang, satuan,
-                   (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang,
+                   stok_gudang,
+                   COALESCE(stok_allocated, 0) AS stok_allocated,
                    harga_satuan, spesifikasi
             FROM master_material
             WHERE {$whereClause}
@@ -112,7 +115,8 @@ function getRelevantInventory($pdo, $userText, $limit = 25) {
         if (!empty($liberalConditions)) {
             $liberalWhere = implode(' OR ', $liberalConditions);
             $sql = "SELECT DISTINCT kode_barang, nama_barang, satuan,
-                           (stok_gudang - COALESCE(stok_allocated, 0)) AS stok_gudang,
+                           stok_gudang,
+                           COALESCE(stok_allocated, 0) AS stok_allocated,
                            harga_satuan, spesifikasi
                     FROM master_material
                     WHERE {$liberalWhere}
@@ -158,6 +162,11 @@ try {
     $maskMap = $maskResult['map'];
     $isMasked = $maskResult['is_masked'];
 
+    // Deteksi mode: TAMBAH_ALOKASI jika teks mengandung "tambah"/"tambahan",
+    // selain itu CEK_TOTAL_PROYEK (qty_diminta adalah total kebutuhan proyek)
+    $isTambahAlokasi = (bool) preg_match('/\b(tambah|tambahan|extra|additional)\b/i', $rawText);
+    $modePerhitungan = $isTambahAlokasi ? 'TAMBAH_ALOKASI' : 'CEK_TOTAL_PROYEK';
+
     // 2. Ambil Inventory (Stok Free) & RAB
     $materials = getRelevantInventory($pdo, $rawText, 25);
     $rabList = getRelevantRab($pdo, $materials);
@@ -182,17 +191,20 @@ try {
 Ekstraktor Pengadaan Material. Hari ini: {$today}.
 KATALOG:{$catalogJson}
 
-Aturan:
-1. Output HANYA JSON valid tanpa markdown.
-2. Pertahankan token samaran seperti [PROYEK_ALPHA] atau [VENDOR_MITRA_01] persis aslinya.
-3. Cocokkan item ke KATALOG (isi kode_barang, nama_barang, satuan, harga_satuan dari KATALOG; jika tidak ada di KATALOG isi kode_barang=null, harga_satuan=0).
-4. Pisahkan kuantitas:
-   - "qty_diminta": jumlah total barang yang dipesan/dibutuhkan.
-   - "qty_alokasi": jumlah khusus yang diminta untuk dialokasikan ke proyek (jika teks menyebut misal "buat PO 10 rit, alokasikan 5 rit", maka qty_diminta=10 dan qty_alokasi=5; jika tidak disebut terpisah, samakan dengan qty_diminta).
-5. Ekstrak "nama_proyek" (tanpa kata "Proyek", contoh: "proyek gedung A" -> "Gedung A") dan "nama_vendor" jika disebut.
+ATURAN WAJIB:
+1. Output HANYA JSON valid tanpa markdown, tanpa teks tambahan.
+2. "qty_diminta" WAJIB berupa INTEGER MURNI (tanpa satuan, tanpa teks) yang persis sesuai angka di teks input user:
+   - "semen 40 kg 20 sak" -> qty_diminta = 20
+   - "besi beton polos 20 btg" -> qty_diminta = 20
+   - "pasir 10 rit" -> qty_diminta = 10
+   JANGAN mengubah, membulatkan, atau mengosongkan angka tersebut.
+3. "qty_alokasi" = qty_diminta kecuali teks menyebutkan jumlah alokasi terpisah.
+4. Cocokkan item ke KATALOG (isi kode_barang, nama_barang, satuan dari KATALOG; jika tidak ada di KATALOG isi kode_barang=null).
+5. Pertahankan token samaran [PROYEK_ALPHA] / [VENDOR_MITRA_01] persis aslinya.
+6. Ekstrak "nama_proyek" tanpa kata "Proyek" (contoh: "proyek merr" -> "Merr").
 
-Format JSON:
-{"nama_proyek":null,"tanggal_kirim":"YYYY-MM-DD|null","nama_vendor":null,"total_estimasi_harga":0,"items":[{"kode_barang":null,"nama_barang":"","qty_diminta":0,"qty_alokasi":0,"satuan":"","stok_gudang":0,"harga_satuan":0,"subtotal":0,"status_stok":""}]}
+SCHEMA JSON E Eksplisit (WAJIB diikuti persis):
+{"nama_proyek":null,"tanggal_kirim":"YYYY-MM-DD|null","nama_vendor":null,"total_estimasi_harga":0,"items":[{"kode_barang":null,"nama_barang":"","qty_diminta":0,"qty_alokasi":0,"satuan":"","stok_gudang":0,"stok_allocated":0,"harga_satuan":0,"subtotal":0,"status_stok":""}]}
 EOT;
 
     if (!empty($imageBase64)) {
@@ -204,49 +216,35 @@ EOT;
         $userMessageAgen1 = $safeUserText;
     }
 
-    $resAgen1 = callAiWithFallback($pdo, 'AGEN_1_AUDITOR', [
-        ['role' => 'system', 'content' => $promptAgen1],
-        ['role' => 'user', 'content' => $userMessageAgen1]
-    ], 0.0, true, $isMasked);
-
-    /**
-     * Parse JSON yang robust: handle markdown block (```json) dan variasi key
-     */
-    function parseAiJsonRobust($content) {
-        if ($content === null || $content === '') {
-            return null;
-        }
-
-        // Hapus markdown code block jika ada (```json atau ``` )
-        $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
-        $content = preg_replace('/\s*```$/', '', $content);
-        $content = trim($content);
-
-        // Normalisasi key yang mungkin berbeda (variasi penulisan)
-        // Dukung qty_diminta atau qty_diminda -> konversi ke qty_diminda untuk internal handling
-        $content = preg_replace('/"qty_diminda"\s*:/', '"qty_diminda":', $content);
-        $content = preg_replace('/"qty_diminta"\s*:/', '"qty_diminda":', $content);
-        $content = preg_replace('/"project_name"\s*:/', '"nama_proyek":', $content);
-
-        // Coba parse langsung
-        $decoded = json_decode($content, true);
-        if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-            return $decoded;
-        }
-
-        // Jika gagal, coba ekstrak JSON dari teks
-        if (preg_match('/\{[\s\S]*?\}/', $content, $matches)) {
-            $decoded = json_decode($matches[0], true);
-            if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-                return $decoded;
-            }
-        }
-
-        // Jika tetap gagal, return null
-        return null;
+    // ============================================================
+    // PANGGIL AGEN 1 — jika SEMUA model AI gagal (timeout/DNS/network),
+    // gunakan FALLBACK PARSER LOKAL deterministik (anti-down / offline ready)
+    // ============================================================
+    $usedFallback = false;
+    try {
+        $resAgen1 = callAiWithFallback($pdo, 'AGEN_1_AUDITOR', [
+            ['role' => 'system', 'content' => $promptAgen1],
+            ['role' => 'user', 'content' => $userMessageAgen1]
+        ], 0.0, true, $isMasked);
+    } catch (Exception $aiEx) {
+        // AI offline/timeout -> fallback lokal, jangan hentikan proses
+        $usedFallback = true;
+        $resAgen1 = ['content' => json_encode(fallbackParseAudit($pdo, $safeUserText), JSON_UNESCAPED_UNICODE), 'model_used' => 'FALLBACK_LOKAL'];
     }
 
-    $auditDataMasked = parseAiJsonRobust($resAgen1['content']);
+    // Normalisasi tambahan sebelum parsing (qty_diminda/qty_diminta -> qty_diminda)
+    $rawContent = $resAgen1['content'] ?? '';
+    if (is_string($rawContent)) {
+        $rawContent = preg_replace('/^```(?:json)?\s*/i', '', $rawContent);
+        $rawContent = preg_replace('/\s*```$/', '', $rawContent);
+        $rawContent = trim($rawContent);
+        $rawContent = preg_replace('/"qty_diminda"\s*:/', '"qty_diminda":', $rawContent);
+        $rawContent = preg_replace('/"qty_diminta"\s*:/', '"qty_diminda":', $rawContent);
+        $rawContent = preg_replace('/"project_name"\s*:/', '"nama_proyek":', $rawContent);
+        $resAgen1['content'] = $rawContent;
+    }
+
+    $auditDataMasked = parseAiJsonRobust($resAgen1['content'] ?? '');
 
     // Handle case where JSON parsing failed
     if ($auditDataMasked === null) {
@@ -270,30 +268,90 @@ EOT;
     if (!empty($auditDataReal['items']) && is_array($auditDataReal['items'])) {
         foreach ($auditDataReal['items'] as &$item) {
             $kode = $item['kode_barang'] ?? null;
-            $qtyDiminda = floatval($item['qty_diminda'] ?? 0);
-            $qtyAlokasi = isset($item['qty_alokasi']) && floatval($item['qty_alokasi']) > 0
-                ? floatval($item['qty_alokasi'])
-                : $qtyDiminda;
+            // Fallback semua kemungkinan nama key kuantitas dari LLM
+            $qtyDiminda = floatval(
+                $item['qty_diminda'] ?? $item['qty_diminta'] ?? $item['qty'] ??
+                $item['quantity'] ?? $item['jumlah'] ?? $item['volume'] ?? 0
+            );
+            $qtyAlokasi = floatval(
+                $item['qty_alokasi'] ?? $item['qty_alokasi_dim'] ?? 0
+            );
+            if ($qtyAlokasi <= 0) $qtyAlokasi = $qtyDiminda;
 
-            // Support variasi key
+            // Standarisasi key output
             $item['qty_diminta'] = $qtyDiminda;
+            $item['qty_diminda'] = $qtyDiminda;
             $item['qty_alokasi'] = $qtyAlokasi;
 
             if ($kode && isset($catalogMap[$kode])) {
                 $cat = $catalogMap[$kode];
-                $stokFree = floatval($cat['stok_gudang']);
-                $harga = floatval($cat['harga_satuan']);
+
+                // Hitung stok yang benar: stok_free = stok_gudang - stok_alokasi
+                $stokFisik = floatval($cat['stok_gudang'] ?? 0);
+                $stokAllocated = floatval($cat['stok_allocated'] ?? 0);
+                $stokFree = max(0, $stokFisik - $stokAllocated);
+
+                // ===== Hak PO dari PO aktif (status OPEN/RELEASED, belum diterima penuh) =====
+                // po_terkunci_proyek: bagian PO yang dikhususkan untuk proyek ini
+                // po_bebas_global: kelebihan PO (free on-order) yang bisa dipakai proyek lain
+                $poTerkunci = 0.0; $poBebas = 0.0;
+                try {
+                    $poStmt = $pdo->prepare("
+                        SELECT poi.kode_barang, poi.qty, COALESCE(poi.qty_kebutuhan_proyek, poi.qty) AS qty_keb,
+                               COALESCE(poi.qty_diterima, 0) AS qty_diterima, LOWER(TRIM(po.nama_proyek)) AS proj_norm
+                        FROM purchase_order_items poi
+                        JOIN purchase_orders po ON po.id = poi.po_id
+                        WHERE UPPER(TRIM(poi.kode_barang)) = UPPER(TRIM(:kode))
+                          AND po.status IN ('OPEN','RELEASED','PARTIAL')
+                    ");
+                    $poStmt->execute([':kode' => $kode]);
+                    $projNormNow = strtolower(trim($auditDataReal['nama_proyek'] ?? ''));
+                    foreach ($poStmt->fetchAll(PDO::FETCH_ASSOC) as $poRow) {
+                        $sisaPo = max(0, floatval($poRow['qty']) - floatval($poRow['qty_diterima']));
+                        $terkunci = min($sisaPo, max(0, floatval($poRow['qty_keb'])));
+                        $bebas = max(0, $sisaPo - $terkunci);
+                        if ($poRow['proj_norm'] === $projNormNow) {
+                            $poTerkunci += $terkunci;
+                        } else {
+                            // PO milik proyek lain: bagian terkunci tidak bisa dipakai, hanya bebas
+                            $poBebas += $bebas;
+                        }
+                    }
+                } catch (Exception $e) { /* tabel PO mungkin belum ada kolom baru; abaikan */ }
+
+                // Mode TAMBAH_ALOKASI: po_terkunci_proyek TIDAK mengurangi qty baru,
+                // hanya stok_free + po_bebas_global. Mode CEK_TOTAL_PROYEK: semua hak dihitung.
+                $totalHakTersedia = $isTambahAlokasi
+                    ? ($stokFree + $poBebas)
+                    : ($stokFree + $poTerkunci + $poBebas);
+                $harga = floatval($cat['harga_satuan'] ?? 0);
 
                 $item['nama_barang']  = $cat['nama_barang'];
                 $item['satuan']       = $cat['satuan'];
-                $item['stok_gudang']  = $stokFree;
+                $item['stok_gudang']  = $stokFisik;        // Stok fisik total
+                $item['stok_allocated'] = $stokAllocated;  // Sudah dialokasikan
+                $item['stok_free']     = $stokFree;       // Stok yang tersedia untuk dialokasikan
                 $item['harga_satuan'] = $harga;
                 $item['subtotal']     = $qtyDiminda * $harga;
                 $totalEstimasi       += $item['subtotal'];
 
-                // Cek kecukupan stok terhadap kebutuhan alokasi
-                $kebutuhanStok = $qtyAlokasi;
-                $item['status_stok'] = ($stokFree >= $kebutuhanStok) ? 'STOK_CUKUP' : 'STOK_KURANG';
+                // ATURAN B: alokasi langsung dikunci PENUH sebesar qty_diminta (hard reservation),
+                // meski stok fisik kurang (status MENUNGGU_PO). Kekurangan PO dihitung dengan
+                // netting future PO bebas: kurang_po = max(0, qty - (stok_free + future_po_bebas))
+                $futurePoBebas = max(0, $poBebas); // future_po_bebas = future_po - hutang_po (poBebas sudah itu)
+                $item['qty_bisa_alokasi'] = $qtyAlokasi; // dikunci penuh
+                $item['qty_kurang'] = max(0, $qtyAlokasi - ($stokFree + $futurePoBebas));
+                $item['future_po_bebas'] = $futurePoBebas;
+                $item['status_stok'] = ($qtyAlokasi <= $stokFree) ? 'STOK_CUKUP'
+                    : ($item['qty_kurang'] > 0 ? 'MENUNGGU_PO' : 'STOK_CUKUP');
+                $item['po_terkunci_proyek'] = $poTerkunci;
+                $item['po_bebas_global'] = $poBebas;
+                $item['total_hak_tersedia'] = $totalHakTersedia;
+                $item['mode_perhitungan'] = $modePerhitungan;
+                $item['qty_po'] = $item['qty_kurang']; // qty yang harus dibeli PO (hanya kekurangan)
+                $item['label_status'] = $item['status_stok'] === 'BUKA_PO'
+                    ? 'STOK KURANG -> BUKA PO (Kurang ' . $item['qty_kurang'] . ' ' . strtoupper($item['satuan'] ?? '') . ')'
+                    : $item['status_stok'];
 
                 // Item terdaftar di katalog - status diatur
                 // Sisa_qty_rab dan status_rab dihapus karena modul RAB belum aktif
@@ -302,14 +360,19 @@ EOT;
                 // Item akan ditampilkan di tabel meski belum ada di katalog
                 $item['kode_barang']  = null;
                 $item['stok_gudang']  = 0;
+                $item['stok_allocated'] = 0;
+                $item['stok_free'] = 0;
                 $item['harga_satuan'] = 0;
                 $item['subtotal']     = 0;
+                $item['qty_bisa_alokasi'] = 0;
+                $item['qty_kurang'] = $qtyDiminda; // Semua yang diminta tidak ada di katalog
                 $item['status_stok']  = 'TIDAK_TERDAFTAR';
             }
         }
         unset($item);
     }
     $auditDataReal['total_estimasi_harga'] = $totalEstimasi;
+    $auditDataReal['mode_perhitungan'] = $modePerhitungan; // TAMBAH_ALOKASI | CEK_TOTAL_PROYEK
 
     // Mask kembali sebelum dikirim ke AGEN 2
     $reMasked = applyDataMasking($pdo, json_encode($auditDataReal, JSON_UNESCAPED_UNICODE));
@@ -321,22 +384,27 @@ Anda adalah Agen Manajer Gudang. Tugas Anda HANYA mengevaluasi ketersediaan stok
 
 Data yang Anda terima:
 - items: array of items with kode_barang, nama_barang, qty_diminta, qty_alokasi, satuan, stok_gudang, status_stok
-- status_stok values: STOK_CUKUP, STOK_KURANG, TIDAK_TERDAFTAR
+- status_stok values: STOK_CUKUP, STOK_KURANG, STOK_KURANG_TIDAK_ADA, TIDAK_TERDAFTAR
 
 Aturan:
 1. Output HANYA JSON valid tanpa markdown.
 2. Pertahankan token kurung siku persis tanpa diubah.
-3. level_risiko: "AMAN" (semua STOK_CUKUP & tidak ada TIDAK_TERDAFTAR), "PERINGATAN" (ada STOK_KURANG), "KRITIS" (ada TIDAK_TERDAFTAR).
+3. level_risiko: "AMAN" (semua STOK_CUKUP & tidak ada TIDAK_TERDAFTAR), "PERINGATAN" (ada STOK_KURANG atau STOK_KURANG_TIDAK_ADA), "KRITIS" (ada TIDAK_TERDAFTAR).
 4. bisa_release: false jika ada item yang tidak terdaftar di katalog (TIDAK_TERDAFTAR) atau list kosong.
 
 Format JSON:
-{"level_risiko":"AMAN|PERINGATAN|KRITIS","ringkasan_eksekutif":"","bisa_release":true}
+{"level_risiko":"AMAN|PERINGATAN|KRITIS","ringkasan_eksekutif":"","bisa_release":true,"buka_po_dibutuhkan":false,"detail":{"stok_cukup":[],"stok_kurang":[],"tidak_terdaftar":[]}}
 EOT;
 
-    $resAgen2 = callAiWithFallback($pdo, 'AGEN_2_ADVISOR', [
-        ['role' => 'system', 'content' => $promptAgen2],
-        ['role' => 'user', 'content' => $reMasked['masked_text']]
-    ], 0.1, true, $reMasked['is_masked']);
+    try {
+        $resAgen2 = callAiWithFallback($pdo, 'AGEN_2_ADVISOR', [
+            ['role' => 'system', 'content' => $promptAgen2],
+            ['role' => 'user', 'content' => $reMasked['masked_text']]
+        ], 0.1, true, $reMasked['is_masked']);
+    } catch (Exception $aiEx2) {
+        $usedFallback = true;
+        $resAgen2 = ['content' => json_encode(fallbackAdvisor($auditDataReal), JSON_UNESCAPED_UNICODE), 'model_used' => 'FALLBACK_LOKAL'];
+    }
 
     $advisorDataMasked = parseAiJsonRobust($resAgen2['content']);
 
@@ -345,7 +413,9 @@ EOT;
         $advisorDataMasked = [
             'level_risiko' => 'KRITIS',
             'ringkasan_eksekutif' => 'Gagal memparse respons AI.',
-            'bisa_release' => false
+            'bisa_release' => false,
+            'buka_po_dibutuhkan' => false,
+            'detail' => ['stok_cukup' => [], 'stok_kurang' => [], 'tidak_terdaftar' => []]
         ];
     }
 
@@ -358,7 +428,9 @@ EOT;
         'meta' => [
             'agen1_model' => $resAgen1['model_used'] ?? '-',
             'agen2_model' => $resAgen2['model_used'] ?? '-',
-            'privacy_shield' => $isMasked ? 'ACTIVE' : 'BYPASS'
+            'privacy_shield' => $isMasked ? 'ACTIVE' : 'BYPASS',
+            'fallback_triggered' => $usedFallback,
+            'mode' => $usedFallback ? 'Mode Fallback Lokal (AI Offline)' : 'AI Online'
         ]
     ], JSON_UNESCAPED_UNICODE);
 
@@ -366,6 +438,7 @@ EOT;
     http_response_code(500);
     echo json_encode([
         'status' => 'error',
-        'message' => $e->getMessage()
+        'message' => $e->getMessage(),
+        'ai_error_reason' => $e->getMessage() // detail error asli (HTTP/cURL) untuk Raw JSON Output
     ]);
 }

@@ -4,6 +4,7 @@ if (php_sapi_name() !== "cli") {
 }
 
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/json_parser.php";
 
 $cmd = $argv[1] ?? "help";
 $arg = $argv[2] ?? "";
@@ -66,40 +67,6 @@ if ($cmd === "audit") {
     $res = postJson($baseUrl . "/extract_po.php", ["raw_text" => $arg]);
     if (($res["status"] ?? "") !== "success") {
         exit("❌ Gagal audit: " . ($res["message"] ?? "Unknown error") . "\n");
-    }
-
-    /**
-     * Parse JSON yang robust: handle markdown block (```json) dan variasi key
-     */
-    function parseAiJsonRobust($content) {
-        if ($content === null || $content === '') {
-            return null;
-        }
-
-        // Hapus markdown code block jika ada (```json atau ``` )
-        $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
-        $content = preg_replace('/\s*```$/', '', $content);
-        $content = trim($content);
-
-        // Normalisasi key yang mungkin berbeda
-        $content = preg_replace('/"qty_diminta"\s*:/', '"qty_diminda":', $content);
-        $content = preg_replace('/"project_name"\s*:/', '"nama_proyek":', $content);
-
-        // Coba parse langsung
-        $decoded = json_decode($content, true);
-        if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-            return $decoded;
-        }
-
-        // Jika gagal, coba ekstrak JSON dari teks
-        if (preg_match('/\{[\s\S]*?\}/', $content, $matches)) {
-            $decoded = json_decode($matches[0], true);
-            if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-                return $decoded;
-            }
-        }
-
-        return null;
     }
 
     // Parse advisor data yang mungkin berisi markdown
@@ -167,6 +134,37 @@ if ($cmd === "confirm_allocate" || $cmd === "confirm_po") {
         echo "❌ " . ($res["message"] ?? "Gagal eksekusi transaksi.") . "\n";
     }
     exit;
+}
+
+if ($cmd === "over_delivery_choice") {
+    $phone = preg_replace('/\D+/', '', $argv[2] ?? '');
+    $pilihan = strtoupper(trim($argv[3] ?? ''));
+    $cacheFile = "/tmp/hermes_over_delivery_{$phone}.json";
+    if ($phone === '' || !file_exists($cacheFile)) {
+        exit("Tidak ada antrean Over-Delivery yang menunggu pilihan.\n");
+    }
+    $c = json_decode(file_get_contents($cacheFile), true);
+    if (in_array($pilihan, ['2', 'TOLAK', 'TOLAK SJ', 'BATAL'])) {
+        @unlink($cacheFile);
+        exit("❌ Surat Jalan *{$c['no_sj']}* ditolak penuh karena Over-Delivery.\n");
+    }
+    if (in_array($pilihan, ['1', 'TERIMA', 'TERIMA SISA PO', 'SETUJU'])) {
+        @unlink($cacheFile);
+        $cmdExec = sprintf(
+            'php %s %s %s %s %s %s %s %s ACCEPT_SISA',
+            escapeshellarg(__DIR__ . '/wa_submit_sj.php'),
+            escapeshellarg($c['req_phone']),
+            escapeshellarg($c['cache_img'] ?? ''),
+            escapeshellarg($c['no_sj']),
+            escapeshellarg($c['no_po']),
+            escapeshellarg($c['kode_barang']),
+            escapeshellarg((string)$c['qty_kirim']),
+            escapeshellarg($c['tgl_terima'])
+        );
+        passthru($cmdExec);
+        exit;
+    }
+    exit("Pilihan tidak valid. Balas *1* (Terima Sesuai Sisa PO & Auto-Retur) atau *2* (Tolak Seluruh SJ).\n");
 }
 
 echo "Gunakan: status | audit \"teks\" | confirm_allocate | confirm_po\n";

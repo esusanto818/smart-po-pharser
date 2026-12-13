@@ -17,6 +17,7 @@ register_shutdown_function(function () {
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/json_parser.php';
 
 $pdo = getDbConnection();
 
@@ -156,45 +157,16 @@ try {
         $rawText = trim($input['raw_text'] ?? '');
         $imgB64  = $input['image_base64'] ?? null;
 
-        if ($poId <= 0) {
-            throw new Exception('ID Purchase Order tidak valid.');
-        }
-
         if ($rawText === '' && empty($imgB64)) {
             throw new Exception('Harap unggah foto Surat Jalan atau isi teks laporan gudang.');
         }
 
-        $stmtPo = $pdo->prepare("SELECT * FROM purchase_orders WHERE id = :id");
-        $stmtPo->execute([':id' => $poId]);
-        $poHeader = $stmtPo->fetch();
-
-        if (!$poHeader) {
-            throw new Exception('Purchase Order tidak ditemukan di database.');
+        // Jika dropdown PO belum dipilih, coba deteksi cepat dari teks dulu
+        if ($poId <= 0 && $rawText !== '' && preg_match('/PO-\d{8}-[A-Z0-9]+/i', $rawText, $mPo)) {
+            $stFind = $pdo->prepare("SELECT id FROM purchase_orders WHERE UPPER(TRIM(no_po)) = :nopo LIMIT 1");
+            $stFind->execute([':nopo' => strtoupper(trim($mPo[0]))]);
+            $poId = intval($stFind->fetchColumn() ?: 0);
         }
-
-        if (strtoupper($poHeader['status'] ?? '') === 'COMPLETED') {
-            throw new Exception("PO {$poHeader['no_po']} sudah berstatus COMPLETED (lunas). Periksa kembali nomor PO pada Surat Jalan.");
-        }
-
-        $stmtItems = $pdo->prepare("
-            SELECT 
-                poi.kode_barang, 
-                COALESCE(mm.nama_barang, poi.kode_barang) AS nama_barang, 
-                poi.qty AS qty_po, 
-                COALESCE(rec.total_received, 0) AS qty_received 
-            FROM purchase_order_items poi
-            LEFT JOIN master_material mm ON mm.kode_barang = poi.kode_barang
-            LEFT JOIN (
-                SELECT gr.po_id, gri.kode_barang, SUM(gri.qty_diterima) AS total_received
-                FROM goods_receipts gr
-                JOIN goods_receipt_items gri ON gri.grn_id = gr.id
-                WHERE gr.po_id = :po_id
-                GROUP BY gr.po_id, gri.kode_barang
-            ) rec ON rec.po_id = poi.po_id AND rec.kode_barang = poi.kode_barang
-            WHERE poi.po_id = :po_id
-        ");
-        $stmtItems->execute([':po_id' => $poId]);
-        $poItems = $stmtItems->fetchAll();
 
         $prompt = "Anda adalah sistem OCR dokumen logistik gudang. Ekstrak data dari Surat Jalan ini.\n"
                 . "ATURAN KETAT:\n"
@@ -289,37 +261,56 @@ try {
         $aiJson     = json_decode($aiResponse, true);
         $contentStr = $aiJson['choices'][0]['message']['content'] ?? '{}';
 
-        /**
-         * Parse JSON yang robust: handle markdown block (```json) dan variasi key
-         */
-        function parseAiJsonRobust($content) {
-            if ($content === null || $content === '') {
-                return null;
+        $extracted = parseAiJsonRobust($contentStr) ?? [];
+
+        if ($poId <= 0) {
+            $ocrNoPo = strtoupper(trim((string)($extracted['no_po'] ?? '')));
+            if ($ocrNoPo === '') {
+                throw new Exception('Nomor PO tidak terbaca pada teks/gambar Surat Jalan. Silakan pilih PO referensi secara manual.');
             }
-
-            // Hapus markdown code block jika ada (```json atau ``` )
-            $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
-            $content = preg_replace('/\s*```$/', '', $content);
-            $content = trim($content);
-
-            // Coba parse langsung
-            $decoded = json_decode($content, true);
-            if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-                return $decoded;
+            $stOcrPo = $pdo->prepare("SELECT id FROM purchase_orders WHERE UPPER(TRIM(no_po)) = :nopo LIMIT 1");
+            $stOcrPo->execute([':nopo' => $ocrNoPo]);
+            $poId = intval($stOcrPo->fetchColumn() ?: 0);
+            if ($poId <= 0) {
+                throw new Exception("Nomor PO ($ocrNoPo) dari Surat Jalan tidak ditemukan di database.");
             }
-
-            // Jika gagal, coba ekstrak JSON dari teks
-            if (preg_match('/\{[\s\S]*?\}/', $content, $matches)) {
-                $decoded = json_decode($matches[0], true);
-                if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-                    return $decoded;
-                }
-            }
-
-            return null;
         }
 
-        $extracted = parseAiJsonRobust($contentStr) ?? [];
+        $stmtPo = $pdo->prepare("SELECT * FROM purchase_orders WHERE id = :id");
+        $stmtPo->execute([':id' => $poId]);
+        $poHeader = $stmtPo->fetch();
+
+        if (!$poHeader) {
+            throw new Exception('Purchase Order tidak ditemukan di database.');
+        }
+
+        if (strtoupper($poHeader['status'] ?? '') === 'OPEN') {
+            throw new Exception("PO {$poHeader['no_po']} masih berstatus OPEN. Silakan Release PO terlebih dahulu di menu 1. Smart PO & Stock.");
+        }
+
+        if (strtoupper($poHeader['status'] ?? '') === 'COMPLETED') {
+            throw new Exception("PO {$poHeader['no_po']} sudah berstatus COMPLETED (lunas). Periksa kembali nomor PO pada Surat Jalan.");
+        }
+
+        $stmtItems = $pdo->prepare("
+            SELECT 
+                poi.kode_barang, 
+                COALESCE(mm.nama_barang, poi.kode_barang) AS nama_barang, 
+                poi.qty AS qty_po, 
+                COALESCE(rec.total_received, 0) AS qty_received 
+            FROM purchase_order_items poi
+            LEFT JOIN master_material mm ON mm.kode_barang = poi.kode_barang
+            LEFT JOIN (
+                SELECT gr.po_id, gri.kode_barang, SUM(gri.qty_diterima) AS total_received
+                FROM goods_receipts gr
+                JOIN goods_receipt_items gri ON gri.grn_id = gr.id
+                WHERE gr.po_id = :po_id
+                GROUP BY gr.po_id, gri.kode_barang
+            ) rec ON rec.po_id = poi.po_id AND rec.kode_barang = poi.kode_barang
+            WHERE poi.po_id = :po_id
+        ");
+        $stmtItems->execute([':po_id' => $poId]);
+        $poItems = $stmtItems->fetchAll();
 
         $noSj = !empty($extracted['no_surat_jalan']) 
             ? strtoupper(trim($extracted['no_surat_jalan'])) 
@@ -399,6 +390,7 @@ try {
                 'raw_extracted' => $extracted
             ],
             'grn_audit' => [
+                'po_id'          => $poId,
                 'po_id'          => $poId,
                 'no_po'          => $poHeader['no_po'],
                 'no_surat_jalan' => $noSj,
@@ -582,6 +574,127 @@ try {
                 $baseDir = realpath(__DIR__ . '/..') ?: (__DIR__ . '/..');
                 @unlink($baseDir . '/' . $buktiFotoPath);
             }
+            throw $e;
+        }
+    }
+
+    if ($action === 'confirm_partial_retur' && $method === 'POST') {
+        $grn = $input['grn_audit'] ?? null;
+        if (!$grn || empty($grn['po_id']) || empty($grn['items'])) {
+            throw new Exception('Data audit GRN tidak lengkap untuk pemisahan Over-Delivery.');
+        }
+        $poId = intval($grn['po_id']);
+        $noPo = trim((string)($grn['no_po'] ?? ''));
+        $noSj = trim((string)($grn['no_surat_jalan'] ?? 'SJ-' . date('YmdHis')));
+        $tglTerima = date('Y-m-d');
+
+        $pdo->beginTransaction();
+        try {
+            $stPo = $pdo->prepare("SELECT * FROM purchase_orders WHERE id = :id FOR UPDATE");
+            $stPo->execute([':id' => $poId]);
+            $poRow = $stPo->fetch(PDO::FETCH_ASSOC);
+            if (!$poRow) throw new Exception('PO tidak ditemukan.');
+
+            $noGrn = 'GRN-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+            $insGrn = $pdo->prepare("
+                INSERT INTO goods_receipts (no_grn, po_id, no_surat_jalan, tanggal_terima, status_match, putaway_status)
+                VALUES (:ng, :pid, :nsj, :tgl, 'FULL_MATCH', 'PENDING_WH') RETURNING id
+            ");
+            $insGrn->execute([':ng' => $noGrn, ':pid' => $poId, ':nsj' => $noSj, ':tgl' => $tglTerima]);
+            $grnId = intval($insGrn->fetchColumn());
+
+            $insGrnIt = $pdo->prepare("INSERT INTO goods_receipt_items (grn_id, kode_barang, qty_po, qty_diterima, selisih) VALUES (:gid, :kd, :qpo, :qd, 0)");
+            $updStok = $pdo->prepare("UPDATE master_material SET stok_gudang = COALESCE(stok_gudang, 0) + :qty WHERE kode_barang = :kd");
+
+            $excessItems = [];
+            foreach ($grn['items'] as $it) {
+                $kd = $it['kode_barang'] ?? '';
+                if ($kd === '') continue;
+                $qPo = floatval($it['qty_po'] ?? 0);
+                $qRec = floatval($it['qty_diterima'] ?? 0);
+                $qAccept = min($qPo, $qRec);
+                $qExcess = max(0, $qRec - $qPo);
+
+                if ($qAccept > 0) {
+                    $insGrnIt->execute([':gid' => $grnId, ':kd' => $kd, ':qpo' => $qPo, ':qd' => $qAccept]);
+                    $updStok->execute([':qty' => $qAccept, ':kd' => $kd]);
+                }
+                if ($qExcess > 0) {
+                    $excessItems[] = [
+                        'kode_barang' => $kd,
+                        'nama_barang' => $it['nama_barang'] ?? $kd,
+                        'qty_retur' => $qExcess,
+                        'satuan' => $it['satuan'] ?? ''
+                    ];
+                }
+            }
+
+            // Update status PO
+            $stChk = $pdo->prepare("
+                SELECT COUNT(*) FROM purchase_order_items poi
+                LEFT JOIN (
+                    SELECT gr.po_id, gri.kode_barang, SUM(gri.qty_diterima) AS tot
+                    FROM goods_receipts gr JOIN goods_receipt_items gri ON gri.grn_id = gr.id
+                    WHERE gr.po_id = :pid GROUP BY gr.po_id, gri.kode_barang
+                ) r ON r.po_id = poi.po_id AND r.kode_barang = poi.kode_barang
+                WHERE poi.po_id = :pid AND COALESCE(r.tot, 0) < poi.qty
+            ");
+            $stChk->execute([':pid' => $poId]);
+            $poStatus = (intval($stChk->fetchColumn()) === 0) ? 'COMPLETED' : 'PARTIAL';
+            $pdo->prepare("UPDATE purchase_orders SET status = :st WHERE id = :id")->execute([':st' => $poStatus, ':id' => $poId]);
+
+            // Buat otomatis dokumen Retur untuk kelebihan kirim (tanpa potong stok gudang)
+            $noRetur = '';
+            $returId = 0;
+            if (!empty($excessItems)) {
+                $pdo->exec("
+                    CREATE TABLE IF NOT EXISTS vendor_returns (
+                        id SERIAL PRIMARY KEY, no_retur VARCHAR(50) UNIQUE NOT NULL, wh_receipt_id INTEGER NULL,
+                        no_wh_receive VARCHAR(60) DEFAULT '', warehouse_id INTEGER NULL, po_id INTEGER NULL,
+                        no_po VARCHAR(50) DEFAULT '', no_surat_jalan VARCHAR(80) DEFAULT '', nama_proyek VARCHAR(150) DEFAULT '',
+                        nama_vendor VARCHAR(150) NOT NULL, jenis_retur VARCHAR(30) NOT NULL, potong_stok BOOLEAN DEFAULT FALSE,
+                        status_retur VARCHAR(30) DEFAULT 'SIAP_KIRIM', nilai_retur NUMERIC(15,2) DEFAULT 0,
+                        catatan TEXT DEFAULT '', print_count INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT NOW()
+                    );
+                    CREATE TABLE IF NOT EXISTS vendor_return_items (
+                        id SERIAL PRIMARY KEY, retur_id INTEGER REFERENCES vendor_returns(id) ON DELETE CASCADE,
+                        kode_barang VARCHAR(50) NOT NULL, nama_barang VARCHAR(150) NOT NULL,
+                        qty_retur NUMERIC NOT NULL, satuan VARCHAR(30) DEFAULT '', alasan_detail TEXT DEFAULT ''
+                    );
+                    CREATE TABLE IF NOT EXISTS vendor_return_logs (
+                        id SERIAL PRIMARY KEY, retur_id INTEGER REFERENCES vendor_returns(id) ON DELETE CASCADE,
+                        no_retur VARCHAR(50) NOT NULL, aksi VARCHAR(60) NOT NULL, keterangan TEXT DEFAULT '', created_at TIMESTAMP DEFAULT NOW()
+                    );
+                ");
+                $noRetur = 'RTR-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+                $insR = $pdo->prepare("
+                    INSERT INTO vendor_returns (no_retur, po_id, no_po, no_surat_jalan, nama_proyek, nama_vendor, jenis_retur, potong_stok, status_retur)
+                    VALUES (:nr, :pid, :npo, :nsj, :pry, :vnd, 'OVER_DELIVERY', FALSE, 'SIAP_KIRIM') RETURNING id
+                ");
+                $insR->execute([
+                    ':nr' => $noRetur, ':pid' => $poId, ':npo' => $poRow['no_po'], ':nsj' => $noSj,
+                    ':pry' => $poRow['nama_proyek'] ?? '', ':vnd' => $poRow['nama_vendor'] ?? 'Vendor'
+                ]);
+                $returId = intval($insR->fetchColumn());
+                $insRi = $pdo->prepare("INSERT INTO vendor_return_items (retur_id, kode_barang, nama_barang, qty_retur, satuan, alasan_detail) VALUES (:rid, :kd, :nm, :qty, :sat, 'Lebih kirim saat penerimaan GRN')");
+                foreach ($excessItems as $ex) {
+                    $insRi->execute([':rid' => $returId, ':kd' => $ex['kode_barang'], ':nm' => $ex['nama_barang'], ':qty' => $ex['qty_retur'], ':sat' => $ex['satuan']]);
+                }
+                $pdo->prepare("INSERT INTO vendor_return_logs (retur_id, no_retur, aksi, keterangan) VALUES (:rid, :nr, 'DIBUAT', :kt)")
+                    ->execute([':rid' => $returId, ':nr' => $noRetur, ':kt' => "Auto-Retur kelebihan kirim dari GRN $noGrn ($noSj)"]);
+            }
+
+            $pdo->commit();
+            echo json_encode([
+                'status' => 'success',
+                'message' => "Dokumen GRN $noGrn tersimpan sesuai sisa PO, dan kelebihan kirim otomatis tercatat di Retur $noRetur.",
+                'no_grn' => $noGrn,
+                'no_retur' => $noRetur,
+                'retur_id' => $returId
+            ]);
+            exit;
+        } catch (Exception $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
         }
     }

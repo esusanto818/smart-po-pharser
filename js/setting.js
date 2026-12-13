@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalTokensSummary = document.getElementById('totalTokensSummary');
     const statusBox = document.getElementById('statusBox');
     const waStatusBox = document.getElementById('waStatusBox');
+    const vendorPolicyStatus = document.getElementById('vendorPolicyStatus');
     const waUsersTableBody = document.getElementById('waUsersTableBody');
     const waRulesTableBody = document.getElementById('waRulesTableBody');
 
@@ -59,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!confirm('Hapus user ' + btn.dataset.delUser + '?')) return;
             const r = await apiWa('delete_user', { phone_number: btn.dataset.delUser });
             showWaStatus(r.message, r.status === 'success' ? 'info' : 'error');
-            loadWaUsers();
+            if (document.getElementById("waUsersBody")) loadWaUsers();
         }));
     }
 
@@ -100,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             is_active: document.getElementById('waActive').value === '1'
         });
         showWaStatus(r.message + (r.phone_number ? ' (ternormalisasi: ' + r.phone_number + ')' : ''), r.status === 'success' ? 'info' : 'error');
-        if (r.status === 'success') { document.getElementById('btnResetWaUser').click(); loadWaUsers(); }
+        if (r.status === 'success') { document.getElementById('btnResetWaUser').click(); if (document.getElementById("waUsersBody")) loadWaUsers(); }
     });
     document.getElementById('btnResetWaUser').addEventListener('click', () => {
         document.getElementById('waPhone').value = '';
@@ -120,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
             is_active: document.getElementById('ruleActive').value === '1'
         });
         showWaStatus(r.message, r.status === 'success' ? 'info' : 'error');
-        if (r.status === 'success') loadWaRules();
+        if (r.status === 'success') if (document.getElementById("waRulesBody")) loadWaRules();
     });
     document.getElementById('btnResetRule').addEventListener('click', () => {
         document.getElementById('ruleType').value = '';
@@ -132,8 +133,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('ruleActive').value = '1';
     });
 
-    loadWaUsers();
-    loadWaRules();
+    if (document.getElementById("waUsersBody")) loadWaUsers();
+    if (document.getElementById("waRulesBody")) loadWaRules();
 
     async function loadAllData() {
         const res = await fetch('php/setting.api.php?action=load');
@@ -202,5 +203,79 @@ document.addEventListener('DOMContentLoaded', () => {
         loadAllData();
     });
 
+    // ===== VENDOR POLICY CONFIGURATION =====
+    vendorPolicyStatus = document.getElementById('vendorPolicyStatus');
+
+    // Load vendor policy configuration
+    async function loadVendorPolicy() {
+        try {
+            const res = await fetch('php/vendor_recommendation.php?action=get_config');
+            const data = await res.json();
+            console.log('Vendor config loaded:', data);
+            // Defaults are already set in HTML
+        } catch (err) {
+            console.error('Gagal memuat konfigurasi vendor:', err);
+        }
+    }
+
+    // Save vendor policy configuration
+    document.getElementById('btnSaveVendorPolicy').addEventListener('click', async () => {
+        const pct = document.getElementById('multiVendorThresholdPct').value;
+        const nominal = document.getElementById('multiVendorThresholdNominal').value;
+
+        try {
+            const res = await fetch('php/vendor_recommendation.php?action=save_config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    multi_vendor_threshold_pct: pct,
+                    multi_vendor_threshold_nominal: nominal
+                })
+            });
+            const result = await res.json();
+            if (vendorPolicyStatus) {
+                vendorPolicyStatus.textContent = result.message;
+                vendorPolicyStatus.className = `status-box ${result.status === 'success' ? 'info' : 'error'}`;
+            }
+            showStatus(result.message, result.status === 'success' ? 'info' : 'error');
+        } catch (err) {
+            if (vendorPolicyStatus) {
+                vendorPolicyStatus.textContent = 'Gagal menyimpan: ' + err.message;
+                vendorPolicyStatus.className = 'status-box error';
+            }
+            showStatus('Gagal menyimpan: ' + err.message, 'error');
+        }
+    });
+
+    // Initialize vendor policy settings
+    if (document.getElementById("vendorPolicyForm")) loadVendorPolicy();
+
     loadAllData();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const tolEl = document.getElementById('maxPriceTolerancePct');
+    if (!tolEl) return;
+    fetch('php/vendor_recommendation.php?action=get_config').then(r => r.json()).then(d => {
+        if (d.status === 'success' && d.config) tolEl.value = d.config.max_price_tolerance_pct ?? 10;
+    });
+    document.querySelectorAll('button').forEach(btn => {
+        if (/simpan kebijakan/i.test(btn.textContent || '')) {
+            btn.addEventListener('click', () => {
+                const pctEl = document.querySelector('input[id*="pct" i]:not(#maxPriceTolerancePct)');
+                const nomEl = document.querySelector('input[id*="nominal" i]');
+                setTimeout(() => {
+                    fetch('php/vendor_recommendation.php?action=save_config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            multi_vendor_threshold_pct: parseFloat(pctEl?.value || 5),
+                            multi_vendor_threshold_nominal: parseFloat(nomEl?.value || 100000),
+                            max_price_tolerance_pct: parseFloat(tolEl.value || 10)
+                        })
+                    });
+                }, 150);
+            });
+        }
+    });
 });

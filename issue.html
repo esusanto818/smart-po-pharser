@@ -8,13 +8,16 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/alloc-modal.css">
   <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/issue.css">
   <script src="js/theme.js"></script>
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=8">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAHJ0lEQVR4nK2Xa4xdVRXHf2vvc+7cuXeegPYFnTJSoNMSI4gaU6sJUE01aoxUDOoHX7GJRiN+koTLJGL8gKZ8MxobvpgaQYmoUUFrIS3iA1oKVdtqtC19zLS0M53pfZ69lh/OOfeeua2Ixj05uXvtM3uvtdda//9aB/pHzdwla/+nUbvM2VIUzExExLju2ZENmyrXr1xWurpcGih3QtOZBcFr9p8BAHW9OQC+MI8xiZyZWnt2fuHU/sOvHOGRrWcEsMsZUKuZm54WXfPxA++8cWW8xZybuNgKr2+0kzGTTmq5WPcxDJx2ZRUDFCeGOhAxUwcDsV8YHnSzTpITx+bquw5/fcfPsB8qIgAmReVv+syLd61ZUbrj0In2xnMXO2vNOUEMEwPpKTNRcLkxmr3P5oX1fK9IYGjQvTy1rLznzMXmnj/tfOa73EnC9LQKNXNMi97wsRffvu7a0qf3/aP+wWbix700DIcaKlI4zJwhBcWpgn5DUlmcoQ4zVNR5J05bN68efnxmvr7zhdqWx2o1c2KYyNTB6rvfH9977Ex967m6n4ykEUzwlrk1v+2lnijI7tL3TXUMREm2phq8d2Ufzm1YNfLI00dnH2h+66PHnSA2dSvXGeEN5y/apKepRqZcFO8h8uAjiCIjiiCKlso+IjMyVe6cYqJsu2Ufg6V2apwz5+mEhskVFxqt629aOTQFEAFcs8wmLzSS5SYOnJllB4kY842EtoYlCvpvjihDg544BsWYbZSZHJ9j+rbd7Dm5nL3HV3HV8CJgYmLMtzrLJ0cqE4CLALx3lXbSHsWBoZIrbyaB9731StavrmBmiCPN/jSBu2hodAI/fu4EMxeajFQCm5bPsO3W5ymV29y36Rm++ftbOHR+jMVOhIjSCjYchCogUYpnM3NqJoKgOC/M1RO2vuN1fO/z614TyXzo1mXc8eCzrBk7y4Obd3HL6uO06xU23/A3Jsbm+fJvNrH3xAq8U3BiiBlAxkya3ajn+rYGplZXMoL6zwZsWDXK+JDwwuwVbHz4br7w0/dQGl7kgd0beeOOu9l7cjlxlKCZ51KdWQ50KSlzaYIxUnF858mXuWmiyo2rhgDLuKM3DDAzWkHZ/sQRZheajFQcElo8emgtXzq5nJ1/WYv3gYE4ISgZWnpnpAZ4lkILI47hlcU2d21/gZGK62I8T0DJ585INLDY7jBS8ShKOTYM4XNP3M7Z1gCDcYdg9KDqer7PPBC6DJcfbJkRiy3l1IUO0ofzIhuKGC4yztaTHhE55df/HGW8Cj7b2yOqPOyFEKTcnsVGwEQJZnzqtpXNN0+OJq2OIj53fOaxwm8RHYYReeHY+QX/7b2Hy40QxDsKeSaoL3hAHd3CYhjOw1wj4ZPvWtXc/on1F+irmv/FsPHqgN7z+B+qY3FEMAVxWQ6ES0OAaPcmijI+7F9D/r/6uGpoQLuuJ8+x3iigICssGIoxPOjY8fTx8qory+HmNaNJKwnSQ4H1+cS6SZUFg9g7O3Z+0d//q+ergyVB0UIOub4k9CzBpwHioRWC3PODl4biiCUllyUJpUsLkbMsC5S2BcqxUIoEFc2gzuV4IOQVK93sAFEcRoRgpgjWvV0Ksp5LzdK5ACFRoliIS46KpDdXehUS53pQLIbAZbXezArJaHx4yyhrVpdIkiKE+sOQGuYcNFqBnzx1mpNnG2lxKpTnLnxF+j2QISHLAfGwWA9s2TzCne8dY6GpuFfFQfpS1agORowMR3zj4UOYSJ/yzGjXS8QsB0I3tj0eMNqdgALeySU03B3FpHaCQLovV7ZEeb6mKexzA7IyKHkOqEGlAnv+uEBpANZcM0CSWMqGS9xfJJ80BPVWwi9+dxrn+2+eM6dgiFhqa2YASTuOuJi5yIpt1c93nev2ffZvmk4KtKwo5QEhR84lbZyD2EvdS2gBFgHMNjtHr6j4GZkLYGlDknc71arLFICJK8S0CE0pNKUZk1xGOaiZeEbK8excq3McUCfAgb+ePRJ7OVot6UzivUNU883pnxHMUNPus0RGCVgXcpe9uaipw5VI6mODpb8fPH3qEIC7r2aOR7aeOzV38cl1K4d+60TbwXknoiqYgqlhiqiCKWJqkv7mj9En53OXr2kwhwQvMnXV2O65VvOpha9+5UitVnPR9LRorVZz09M7fln92mcnbp4Y9gdPL2yqB78sZbW8+aSvISUrLNnc9clCGg4nmAgD3uZvGh/ea86e2XfguR+ZWRrFHMhmhqy/P576yNs+cPVYfPtCW6+d63SWtdqtMbJGNW9AlnwR0Z/tvU7ZBItjvzhSKc2MRe7Y+VZzz/6X9j3KQw/NZSba5dG97fuTb5kYXXfleHVF5P1gJ2n6nLlSClXUgyNkH6jpWv4ul6XsNRJpnrkwP7t/5vzh9r1f/HN+4T4G6Y1ardb3CX2nz9T6//HpEbaZFGWAfwHkTWgHdThd7gAAAABJRU5ErkJggg==">
 </head>
 <body class="app-layout">
   <div class="app-shell">
     <aside class="sidebar" id="appSidebar" aria-label="Navigasi Modul">
       <div class="sidebar-brand">
-        <span class="sidebar-logo">📦</span>
+        <img src="assets/img/apple-touch-icon.png?v=7" alt="Smart PO Parser" class="sidebar-logo" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;">
         <div>
           <strong>Smart PO Parser</strong>
           <small>AI Integrator — Gudang &amp; Keuangan</small>
@@ -30,11 +33,14 @@
             <a href="warehouse.html#putaway" data-page="warehouse" data-subtab="putaway" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Putaway (WHR)</span></a>
             <a href="warehouse.html#master" data-page="warehouse" data-subtab="master" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Master Gudang</span></a>
             <a href="warehouse.html#transfer" data-page="warehouse" data-subtab="transfer" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Transfer Gudang</span></a>
-            <a href="issue.html" data-page="issue" data-subtab="issue" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Issue Proyek</span></a>
+            <a href="qc.html" data-page="qc" data-subtab="qc" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">QC Inspection</span></a>
+            <a href="issue.html" data-page="issue" data-subtab="issue" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Issue</span></a>
+            <a href="retur.html" data-page="retur" data-subtab="retur" class="nav-sublink"><span class="nav-sub-bullet">•</span><span class="nav-label">Retur</span></a>
           </div>
         </div>
         <a href="finance.html" data-page="finance" data-label="4. Finance"><span class="nav-icon">💰</span><span class="nav-label">4. Finance</span><span class="nav-badge" data-badge="unpaid_invoices" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
         <a href="setting.html" data-page="setting" data-label="5. Pengaturan"><span class="nav-icon">⚙️</span><span class="nav-label">5. Pengaturan</span><span class="nav-badge" data-badge="pending_approvals" hidden></span><span class="nav-tooltip" aria-hidden="true"></span></a>
+        <a href="users.html" class="nav-item "><span>Manajemen User</span></a>
       </nav>
       </nav>
       <div class="sidebar-footer">
@@ -59,12 +65,12 @@
     </header>
 
     <section class="card">
-      <h2>1. Input Permintaan Pengeluaran Material</h2>
-      <label class="field-label" for="rawIssueText">Catatan Bon Pengeluaran / Permintaan Lapangan:</label>
-      <textarea id="rawIssueText" placeholder="Contoh: Proyek Gedung A ambil 20 sak Semen Gresik 40kg oleh Mandor Budi hari ini..."></textarea>
+      <h2>1. Input Permintaan / Cek Sisa (Bahasa Sehari-hari / Natural Language)</h2>
+      <label class="field-label" for="rawIssueText">Ketik perintah bahasa sehari-hari, mis. "cek sisa material proyek merr", "kirim semua sisa material proyek merr penerima mandor A", "kirim 50% material proyek merr untuk mandor A", atau "proyek merr ambil 10 sak semen oleh mandor A":</label>
+      <textarea id="rawIssueText" placeholder="Contoh: cek sisa material proyek merr  |  kirim semua sisa material proyek merr penerima mandor A  |  kirim material proyek merr 50% untuk mandor A  |  Proyek Gedung A ambil 20 sak Semen Gresik 40kg oleh Mandor Budi hari ini..."></textarea>
 
       <div class="btn-group">
-        <button type="button" id="btnAuditIssue" class="btn btn-primary">Validasi Alokasi Proyek</button>
+        <button type="button" id="btnAuditIssue" class="btn btn-primary">Validasi Permintaan</button>
         <button type="button" id="btnClearIssue" class="btn btn-secondary">Bersihkan</button>
       </div>
       <div id="issueStatusBox" style="margin-top:12px;"></div>
@@ -108,7 +114,7 @@
     </section>
 
     <section class="card">
-      <h2>3. Sisa Material Proyek Belum Di-Issue</h2>
+      <h2>4. Sisa Material Proyek Belum Di-Issue</h2>
       <div class="table-responsive">
         <table>
           <thead>
@@ -129,7 +135,7 @@
     </section>
 
     <section class="card">
-      <h2>4. Live Monitor Pengeluaran Barang &amp; Stok Gudang</h2>
+      <h2>5. Live Monitor Pengeluaran Barang &amp; Stok Gudang</h2>
       <div class="btn-group" style="margin-top:0; margin-bottom:14px;">
         <button type="button" id="btnRefreshIssueMonitor" class="btn btn-secondary">Refresh Data</button>
       </div>
@@ -172,7 +178,10 @@
     </main>
   </div>
   <script src="js/sidebar.js"></script>
-  <script src="js/issue.js"></script>
-  <script src="js/alloc_modal.js"></script>
+  <script src="js/issue.js?v=70241209"></script>
+  <script src="js/alloc_modal.js?v=70241209"></script>
+  <script src="js/material_label_helper.js"></script>
+  <script src="js/desktop_approval.js"></script>
+  <script src="js/desktop_auth.js"></script>
 </body>
 </html>

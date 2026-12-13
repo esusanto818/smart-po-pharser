@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/json_parser.php';
 
 $sender = preg_replace('/\D+/', '', $argv[1] ?? '');
 $body   = trim($argv[2] ?? '');
@@ -68,36 +69,6 @@ if ($media !== '' && file_exists($media)) {
     if ($httpCode !== 200 || !$resp) { echo "BYPASS\n"; exit(0); }
 
     $rawText = json_decode($resp, true)['choices'][0]['message']['content'] ?? '';
-
-    /**
-     * Parse JSON yang robust: handle markdown block (```json) dan variasi key
-     */
-    function parseAiJsonRobust($content) {
-        if ($content === null || $content === '') {
-            return null;
-        }
-
-        // Hapus markdown code block jika ada (```json atau ``` )
-        $content = preg_replace('/^```(?:json)?\s*/i', '', $content);
-        $content = preg_replace('/\s*```$/', '', $content);
-        $content = trim($content);
-
-        // Coba parse langsung
-        $decoded = json_decode($content, true);
-        if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-            return $decoded;
-        }
-
-        // Jika gagal, coba ekstrak JSON dari teks
-        if (preg_match('/\{[\s\S]*?\}/', $content, $matches)) {
-            $decoded = json_decode($matches[0], true);
-            if ($decoded !== null && json_last_error() === JSON_ERROR_NONE) {
-                return $decoded;
-            }
-        }
-
-        return null;
-    }
 
     $parsed = parseAiJsonRobust($rawText);
     if (!is_array($parsed) || empty($parsed['items'])) { echo "BYPASS\n"; exit(0); }

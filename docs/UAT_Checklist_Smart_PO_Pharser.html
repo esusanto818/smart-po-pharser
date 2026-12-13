@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAT Checklist - Smart PO & Stock Checker (smart-po-pharser)</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-header-table: #e2e8f0;
+      --bg-module: #dbeafe;
+      --bg-sub-module: #f8fafc;
+      --bg-input: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-module: #1e3a8a;
+      --border-color: #cbd5e1;
+      --accent-blue: #2563eb;
+      --badge-total: #334155;
+      --badge-pass: #15803d;
+      --badge-fail: #b91c1c;
+      --badge-pending: #c2410c;
+      --badge-na: #475569;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
+      --bg-header-table: #1e293b;
+      --bg-module: #172554;
+      --bg-sub-module: #0f172a;
+      --bg-input: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-module: #93c5fd;
+      --border-color: #334155;
+      --accent-blue: #3b82f6;
+      --badge-total: #1e293b;
+      --badge-pass: #166534;
+      --badge-fail: #991b1b;
+      --badge-pending: #9a3412;
+      --badge-na: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .doc-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .doc-title p {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      color: #ffffff;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn-theme { background-color: #334155; }
+    .btn-print { background-color: #0284c7; border-color: #0284c7; }
+    .btn-reset { background-color: #dc2626; border-color: #dc2626; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .meta-box {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background-color: var(--bg-sub-module);
+    }
+
+    .meta-box label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .meta-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-sub-module);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    .b-total { background-color: var(--badge-total); border: 1px solid var(--border-color); }
+    .b-pass { background-color: var(--badge-pass); }
+    .b-fail { background-color: var(--badge-fail); }
+    .b-pending { background-color: var(--badge-pending); }
+    .b-na { background-color: var(--badge-na); }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-group label {
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .filter-group select {
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1050px;
+    }
+
+    th {
+      background-color: var(--bg-header-table);
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    tr.module-row td {
+      background-color: var(--bg-module);
+      color: var(--text-module);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tr.submodule-row td {
+      background-color: var(--bg-sub-module);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    tr.test-row:hover {
+      background-color: rgba(59, 130, 246, 0.05);
+    }
+
+    .col-cek { width: 42px; text-align: center; }
+    .col-id { width: 78px; font-weight: 700; white-space: nowrap; }
+    .col-scen { width: 24%; }
+    .col-data { width: 25%; font-family: 'Consolas', 'Courier New', monospace; font-size: 11.8px; }
+    .col-exp { width: 24%; }
+    .col-stat { width: 125px; }
+    .col-note { width: 16%; }
+
+    .scen-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: var(--text-primary);
+    }
+
+    .scen-desc {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--accent-blue);
+    }
+
+    select.status-select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    select.status-select.PASS { background-color: var(--badge-pass); }
+    select.status-select.FAIL { background-color: var(--badge-fail); }
+    select.status-select.PENDING { background-color: var(--badge-pending); }
+    select.status-select.NA { background-color: var(--badge-na); }
+
+    textarea.note-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    code.inline {
+      background-color: rgba(148, 163, 184, 0.18);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .container { box-shadow: none; border: none; padding: 0; }
+      .doc-actions, .filter-group { display: none !important; }
+      tr.module-row td { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+      tr.submodule-row td { background: #f1f5f9 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+      select.status-select { -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="doc-header">
+      <div class="doc-title">
+        <h1>DOKUMEN USER ACCEPTANCE TESTING (UAT)</h1>
+        <p>Sistem Smart PO &amp; Stock Checker (<code>smart-po-pharser</code>) &bull; 5 Modul &bull; 18 Skenario Uji E2E &bull; Aturan B Hard Reservation &amp; Natural Language</p>
+      </div>
+      <div class="doc-actions">
+        <button class="btn btn-theme" onclick="toggleTheme()">Ganti Tema (Light / Dark)</button>
+        <button class="btn btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button class="btn btn-reset" onclick="resetAll()">Reset Semua</button>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <label>NAMA PROYEK / KLIEN</label>
+        <input type="text" id="meta-project" value="Smart PO & Stock Checker (Proyek Merr)" oninput="saveState()" />
+      </div>
+      <div class="meta-box">
+        <label>NAMA PENGUJI (TESTER)</label>
+        <input type="text" id="meta-tester" placeholder="Nama lengkap & jabatan" oninput="saveState()" />
+      </div>
+      <div class="meta-box">
+        <label>TANGGAL PENGUJIAN</label>
+        <input type="date" id="meta-date" value="2026-12-10" oninput="saveState()" />
+      </div>
+      <div class="meta-box">
+        <label>ENVIRONMENT / URL</label>
+        <input type="text" id="meta-env" value="127.0.0.1/po-pharser/ (Local Staging)" oninput="saveState()" />
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="badges">
+        <span class="badge b-total" id="cnt-total">Total: 0</span>
+        <span class="badge b-pass" id="cnt-pass">PASS: 0</span>
+        <span class="badge b-fail" id="cnt-fail">FAIL: 0</span>
+        <span class="badge b-pending" id="cnt-pending">PENDING: 0</span>
+        <span class="badge b-na" id="cnt-na">N/A: 0</span>
+      </div>
+      <div class="filter-group">
+        <label for="filter-status">Filter Status:</label>
+        <select id="filter-status" onchange="applyFilter()">
+          <option value="ALL">Semua Skenario</option>
+          <option value="PASS">PASS</option>
+          <option value="FAIL">FAIL</option>
+          <option value="PENDING">PENDING</option>
+          <option value="NA">N/A</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-cek">Cek</th>
+            <th class="col-id">ID</th>
+            <th class="col-scen">Sub-Modul &amp; Skenario Pengujian</th>
+            <th class="col-data">Contoh Data Uji (Test Data)</th>
+            <th class="col-exp">Ekspektasi Hasil (Expected Result)</th>
+            <th class="col-stat">Status</th>
+            <th class="col-note">Catatan Penguji / Temuan Bug</th>
+          </tr>
+        </thead>
+        <tbody id="uat-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const uatData = [
+      {
+        module: "1. MODUL KONFIGURASI AI & PERSIAPAN DATABASE (setting.html & CLI)",
+        subModules: [
+          {
+            name: "1.1 Sub-Modul: Konfigurasi Cloud AI & Fallback Lokal",
+            cases: [
+              {
+                id: "UAT-01",
+                title: "Konfigurasi Groq Cloud API & Model Utama",
+                desc: "Verifikasi pengaturan endpoint Groq Cloud API agar hemat RAM (tanpa Ollama lokal).",
+                data: "Endpoint: https://api.groq.com/openai/v1\nModel: llama-3.3-70b-versatile\nFallback: llama-3.1-8b-instant",
+                expected: "Koneksi API tersimpan dan pengujian parsing berjalan cepat tanpa membebani RAM lokal."
+              },
+              {
+                id: "UAT-02",
+                title: "Fallback Otomatis Mode Lokal (Fast Parser)",
+                desc: "Simulasikan koneksi internet terputus saat melakukan parsing permintaan material.",
+                data: "Input: \"alokasi proyek merr semen 40 kg 10 sak\"\nKondisi: Jaringan Offline",
+                expected: "Sistem otomatis beralih ke PHP Fast Parser deterministik tanpa menampilkan error fatal/HTTP 500."
+              },
+              {
+                id: "UAT-03",
+                title: "Reset Data Transaksi ke Titik Nol (CLI)",
+                desc: "Jalankan script reset data sebelum memulai pengujian E2E dari awal.",
+                data: "CLI: php php/reset_data.php --yes",
+                expected: "Backup otomatis terbuat di folder tmp_bak/, seluruh tabel transaksi kosong, namun Master Material, Gudang, dan Setting AI tetap utuh."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        module: "2. MODUL SMART PO & STOCK CHECKER (index.html — ATURAN B)",
+        subModules: [
+          {
+            name: "2.1 Sub-Modul: UI Alokasi & Hard Reservation + Backorder",
+            cases: [
+              {
+                id: "UAT-04",
+                title: "Pemisahan Konteks UI Mode Alokasi vs PO",
+                desc: "Pilih mode Alokasi / Reservasi Stok Gudang pada halaman utama.",
+                data: "Mode: Alokasi / Reservasi Stok Gudang\nLabel: \"1. Input Permintaan Material (Bahasa Sehari-hari / Natural Language)\"",
+                expected: "Kartu Tanggal Kirim dan Vendor otomatis disembunyikan dan diganti menjadi Tanggal Alokasi & Jenis Transaksi."
+              },
+              {
+                id: "UAT-05",
+                title: "Hard Reservation & Perhitungan Hutang PO (Backorder)",
+                desc: "Input permintaan alokasi campuran (stok cukup vs stok kurang) untuk Proyek Merr.",
+                data: "Prompt: \"alokasi untuk proyek merr semen 40 kg 20 sak, besi beton polos 8mm 20 btg, pasir lumajang 10 rit\"\n(Stok Free Pasir awal: 2 rit)",
+                expected: "Semen (20) & Besi (20) berstatus STOK AMAN. Pasir Lumajang dikunci penuh 10 rit (Hutang PO = 8 rit) dan diarahkan Buka PO sebesar 8 rit."
+              },
+              {
+                id: "UAT-06",
+                title: "Buka PO Sesuai Kekurangan & Editable Buffer",
+                desc: "Klik tombol Buka PO dari hasil validasi dan cek nilai prefill serta status PO.",
+                data: "Kekurangan Pasir: 8 rit\nCek kolom Qty Pesan PO pada modal",
+                expected: "Qty Pesan PO terisi otomatis 8 rit, tetap dapat diedit manual untuk buffer, dan PO tersimpan dengan status awal OPEN."
+              },
+              {
+                id: "UAT-07",
+                title: "Isolasi Proyek & Netting Future PO Bebas",
+                desc: "Ajukan alokasi material yang sama untuk proyek berbeda saat PO Proyek Merr masih OPEN.",
+                data: "Prompt: \"alokasi proyek A untuk pasir lumajang 5 rit\"",
+                expected: "Proyek A tidak memotong PO milik Proyek Merr dan membuka PO baru sebesar 5 rit penuh (Future PO Bebas = 0 karena 8 rit terikat Hutang PO Merr)."
+              },
+              {
+                id: "UAT-08",
+                title: "Pembedaan Niat: Tambah Alokasi vs Total Kebutuhan",
+                desc: "Uji kata kunci 'tambah' dibanding input tanpa kata 'tambah' pada proyek yang sama.",
+                data: "1) \"tambah alokasi proyek merr semen 40 kg 5 sak\"\n2) \"alokasi proyek merr semen 40 kg 25 sak\"",
+                expected: "Pola (1) dihitung sebagai kebutuhan baru +5 sak di atas alokasi lama; Pola (2) memperhitungkan total kebutuhan proyek termasuk PO aktif."
+              }
+            ]
+          },
+          {
+            name: "2.2 Sub-Modul: Live Monitor Stok & Riwayat Alokasi",
+            cases: [
+              {
+                id: "UAT-09",
+                title: "Akurasi Rumus Live Monitor Stok Gudang",
+                desc: "Periksa angka pada tabel Master Material & Stok Gudang setelah simpan alokasi & PO.",
+                data: "Item: Pasir Lumajang\nFisik=2, Alokasi=10, Sisa PO=8",
+                expected: "Kolom menampilkan: Stok Fisik=2, Alokasi=10, Hutang PO=8, Future PO=0, dan Stok Free=0."
+              },
+              {
+                id: "UAT-10",
+                title: "Edit & Batal Alokasi dengan Validasi Batas",
+                desc: "Uji tombol Edit pada tabel Riwayat Alokasi Stok Gudang.",
+                data: "Coba ubah Qty Alokasi < Sudah Di-issue atau > (Alokasi + Stok Free)",
+                expected: "Sistem menolak input di bawah Sudah Di-issue atau melebihi kapasitas Stok Free yang tersedia."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        module: "3. MODUL PENERIMAAN BARANG / GRN (grn.html)",
+        subModules: [
+          {
+            name: "3.1 Sub-Modul: Penerimaan PO & Penyelesaian Hutang PO",
+            cases: [
+              {
+                id: "UAT-11",
+                title: "Penerimaan PO (GRN) Proyek Merr",
+                desc: "Proses penerimaan barang pada grn.html untuk PO Pasir Lumajang milik Proyek Merr.",
+                data: "PO Proyek Merr: Pasir Lumajang 8 rit\nUpload bukti Surat Jalan (SJ)",
+                expected: "GRN berhasil disimpan, status PO berubah menjadi Received/Closed, dan bukti SJ dapat dilihat kembali."
+              },
+              {
+                id: "UAT-12",
+                title: "Sinkronisasi Stok Fisik & Nol-nya Hutang PO",
+                desc: "Kembali ke index.html dan periksa Live Monitor setelah GRN diposting.",
+                data: "Item: Pasir Lumajang (2 rit awal + 8 rit GRN)",
+                expected: "Stok Fisik naik menjadi 10.00 rit, Alokasi tetap 10.00 rit, serta Hutang PO dan Future PO turun menjadi 0.00."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        module: "4. MODUL PENGELUARAN BARANG PROYEK (issue.html)",
+        subModules: [
+          {
+            name: "4.1 Sub-Modul: Validasi Satu Pintu (Natural Language)",
+            cases: [
+              {
+                id: "UAT-13",
+                title: "Cek Sisa Material Proyek (Read-Only)",
+                desc: "Gunakan satu tombol Validasi Permintaan untuk mengecek sisa alokasi proyek.",
+                data: "Prompt: \"cek sisa material proyek merr\"",
+                expected: "Menampilkan daftar Semen (20 sak), Besi (20 btg), dan Pasir (10 rit) tanpa status BLOCKED dan tanpa menyimpan transaksi."
+              },
+              {
+                id: "UAT-14",
+                title: "Guardrail Pemblokiran Stok Hutang PO",
+                desc: "Coba keluarkan barang untuk proyek yang itemnya masih berstatus Hutang PO (belum GRN).",
+                data: "Prompt: \"kirim material proyek A pasir lumajang 5 rit untuk mandor B\"",
+                expected: "Sistem memblokir pengeluaran (BLOCKED) karena Qty Keluar (5 rit) > Stok Fisik bebas yang tersedia."
+              },
+              {
+                id: "UAT-15",
+                title: "Issue Persentase (50%) & Status Badge SEBAGIAN",
+                desc: "Keluarkan 50% alokasi material Proyek Merr melalui perintah bahasa sehari-hari.",
+                data: "Prompt: \"kirim material proyek merr 50% untuk mandor A\"",
+                expected: "Form terisi otomatis: Semen 10 sak, Besi 10 btg, Pasir 5 rit. Setelah disimpan, status alokasi di index.html berubah menjadi SEBAGIAN."
+              },
+              {
+                id: "UAT-16",
+                title: "Issue Item Spesifik oleh Penerima",
+                desc: "Uji pola perintah pengambilan item dan kuantitas tertentu.",
+                data: "Prompt: \"proyek merr ambil 2 sak semen 40kg oleh mandor A\"",
+                expected: "Hanya item Semen 40kg yang terisi 2 sak dengan penerima Mandor A, dan sisa alokasi berkurang sesuai jumlah keluar."
+              },
+              {
+                id: "UAT-17",
+                title: "Issue Semua Sisa (100%) & Status Badge SELESAI",
+                desc: "Keluarkan seluruh sisa alokasi Proyek Merr hingga habis.",
+                data: "Prompt: \"kirim semua sisa material proyek merr penerima mandor A\"",
+                expected: "Seluruh sisa material (10 sak, 10 btg, 5 rit) terisi otomatis. Setelah disimpan, Sisa = 0 dan badge di index.html berubah menjadi SELESAI."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        module: "5. MODUL NAVIGASI & INTEGRASI MENU GUDANG",
+        subModules: [
+          {
+            name: "5.1 Sub-Modul: Sidebar Submenu & Navigasi Lintas Halaman",
+            cases: [
+              {
+                id: "UAT-18",
+                title: "Konsistensi Sidebar Submenu Warehouse",
+                desc: "Periksa urutan dan perilaku sidebar pada seluruh halaman modul.",
+                data: "Submenu: Stok & Riwayat, Putaway (WHR), Master Gudang, Transfer Gudang, Issue Proyek",
+                expected: "Submenu Warehouse selalu terbuka (expanded) tanpa duplikasi init() JS dan tautan ke Issue Proyek berjalan lancar."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "uat_smart_po_pharser_v1";
+
+    function renderTable() {
+      const tbody = document.getElementById("uat-body");
+      tbody.innerHTML = "";
+
+      uatData.forEach((mod) => {
+        const modRow = document.createElement("tr");
+        modRow.className = "module-row";
+        modRow.innerHTML = `<td colspan="7">${mod.module}</td>`;
+        tbody.appendChild(modRow);
+
+        mod.subModules.forEach((sub) => {
+          const subRow = document.createElement("tr");
+          subRow.className = "submodule-row";
+          subRow.innerHTML = `<td colspan="7">${sub.name}</td>`;
+          tbody.appendChild(subRow);
+
+          sub.cases.forEach((item) => {
+            const tr = document.createElement("tr");
+            tr.className = "test-row";
+            tr.dataset.id = item.id;
+
+            tr.innerHTML = `
+              <td class="col-cek"><input type="checkbox" id="chk-${item.id}" onchange="onCheckChange('${item.id}')" /></td>
+              <td class="col-id">${item.id}</td>
+              <td class="col-scen">
+                <div class="scen-title">${item.title}</div>
+                <div class="scen-desc">${item.desc}</div>
+              </td>
+              <td class="col-data">${item.data.replace(/\\n/g, "<br>")}</td>
+              <td class="col-exp">${item.expected}</td>
+              <td class="col-stat">
+                <select id="stat-${item.id}" class="status-select PENDING" onchange="onStatusChange('${item.id}')">
+                  <option value="PENDING">PENDING</option>
+                  <option value="PASS">PASS</option>
+                  <option value="FAIL">FAIL</option>
+                  <option value="NA">N/A</option>
+                </select>
+              </td>
+              <td class="col-note">
+                <textarea id="note-${item.id}" class="note-input" placeholder="Catatan / ID Bug..." oninput="saveState()"></textarea>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        });
+      });
+
+      loadState();
+      updateCounters();
+    }
+
+    function onCheckChange(id) {
+      const chk = document.getElementById(`chk-${id}`);
+      const sel = document.getElementById(`stat-${id}`);
+      if (chk.checked && sel.value === "PENDING") {
+        sel.value = "PASS";
+      } else if (!chk.checked && sel.value === "PASS") {
+        sel.value = "PENDING";
+      }
+      updateSelectStyle(sel);
+      updateCounters();
+      saveState();
+      applyFilter();
+    }
+
+    function onStatusChange(id) {
+      const chk = document.getElementById(`chk-${id}`);
+      const sel = document.getElementById(`stat-${id}`);
+      chk.checked = sel.value === "PASS";
+      updateSelectStyle(sel);
+      updateCounters();
+      saveState();
+      applyFilter();
+    }
+
+    function updateSelectStyle(sel) {
+      sel.className = `status-select ${sel.value}`;
+    }
+
+    function updateCounters() {
+      let total = 0, pass = 0, fail = 0, pending = 0, na = 0;
+      document.querySelectorAll(".status-select").forEach((sel) => {
+        total++;
+        if (sel.value === "PASS") pass++;
+        else if (sel.value === "FAIL") fail++;
+        else if (sel.value === "PENDING") pending++;
+        else if (sel.value === "NA") na++;
+      });
+
+      document.getElementById("cnt-total").textContent = `Total: ${total}`;
+      document.getElementById("cnt-pass").textContent = `PASS: ${pass}`;
+      document.getElementById("cnt-fail").textContent = `FAIL: ${fail}`;
+      document.getElementById("cnt-pending").textContent = `PENDING: ${pending}`;
+      document.getElementById("cnt-na").textContent = `N/A: ${na}`;
+    }
+
+    function applyFilter() {
+      const filter = document.getElementById("filter-status").value;
+      document.querySelectorAll("tr.test-row").forEach((row) => {
+        const id = row.dataset.id;
+        const val = document.getElementById(`stat-${id}`).value;
+        row.style.display = (filter === "ALL" || val === filter) ? "" : "none";
+      });
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      saveState();
+    }
+
+    function saveState() {
+      const state = {
+        theme: document.documentElement.getAttribute("data-theme"),
+        meta: {
+          project: document.getElementById("meta-project").value,
+          tester: document.getElementById("meta-tester").value,
+          date: document.getElementById("meta-date").value,
+          env: document.getElementById("meta-env").value
+        },
+        rows: {}
+      };
+
+      document.querySelectorAll("tr.test-row").forEach((row) => {
+        const id = row.dataset.id;
+        state.rows[id] = {
+          checked: document.getElementById(`chk-${id}`).checked,
+          status: document.getElementById(`stat-${id}`).value,
+          note: document.getElementById(`note-${id}`).value
+        };
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const state = JSON.parse(raw);
+        if (state.theme) document.documentElement.setAttribute("data-theme", state.theme);
+        if (state.meta) {
+          document.getElementById("meta-project").value = state.meta.project || "";
+          document.getElementById("meta-tester").value = state.meta.tester || "";
+          document.getElementById("meta-date").value = state.meta.date || "";
+          document.getElementById("meta-env").value = state.meta.env || "";
+        }
+        if (state.rows) {
+          Object.keys(state.rows).forEach((id) => {
+            const chk = document.getElementById(`chk-${id}`);
+            const sel = document.getElementById(`stat-${id}`);
+            const note = document.getElementById(`note-${id}`);
+            if (chk && sel && note) {
+              chk.checked = !!state.rows[id].checked;
+              sel.value = state.rows[id].status || "PENDING";
+              note.value = state.rows[id].note || "";
+              updateSelectStyle(sel);
+            }
+          });
+        }
+      } catch (e) {
+        console.error("Gagal memuat state UAT:", e);
+      }
+    }
+
+    function resetAll() {
+      if (!confirm("Reset semua status pengujian UAT kembali ke PENDING?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("filter-status").value = "ALL";
+      renderTable();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>

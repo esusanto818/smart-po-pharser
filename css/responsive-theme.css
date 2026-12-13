@@ -338,6 +338,28 @@ pre.json-output {
 .badge-aktif      { background: rgba(22, 163, 74, 0.22);  color: #4ade80; }
 .badge-nonaktif   { background: rgba(220, 38, 38, 0.22);  color: #f87171; }
 
+/* Badge status validasi Material Issue (VALID, HABIS, MELEBIHI_SISA, MELEBIHI_STOK_FISIK) */
+.badge-cukup      { background: rgba(22, 163, 74, 0.22); color: #22c55e; }  /* VALID - stok cukup */
+.badge-kurang      { background: rgba(245, 158, 11, 0.22); color: #f59e0b; }  /* HABIS - stok habis */
+.badge-melebihi-sisa { background: rgba(220, 38, 38, 0.22); color: #ef4444; } /* MELEBIHI_SISA */
+.badge-melebihi-stok { background: rgba(220, 38, 38, 0.22); color: #ef4444; } /* MELEBIHI_STOK_FISIK */
+.badge-invalid     { background: rgba(167, 84, 212, 0.22); color: #a855f7; }  /* status tidak dikenal */
+
+/* Multi-vendor banner styling - amber warning for cheaper alternative */
+.ai-eval-box.banner-cheaper {
+    border-left-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.15);
+}
+
+.ai-eval-box.banner-cheaper strong {
+    color: #f59e0b;
+}
+
+/* Multi-vendor banner - darker warning */
+#poMultiVendorBanner {
+    border-left-color: #78350f;
+}
+
 .btn-sm {
   min-height: 32px;
   padding: 6px 12px;

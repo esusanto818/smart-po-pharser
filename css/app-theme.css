@@ -1,0 +1,85 @@
+/* ============================================================
+   app-theme.css - Dashboard Ambient Lighting & Glassmorphism
+   ============================================================ */
+
+/* 1. Body background wrapper - transparent to show ambient light */
+body, .dashboard-scope, main, .container {
+    background: transparent !important;
+}
+
+/* 2. Body dark mode ambient lighting */
+body {
+    background-color: #020914 !important;
+    background-image: radial-gradient(ellipse 650px 420px at 18% 18%, rgba(6, 182, 212, 0.30) 0%, transparent 70%),
+                      radial-gradient(ellipse 600px 450px at 85% 30%, rgba(59, 130, 246, 0.24) 0%, transparent 70%),
+                      radial-gradient(ellipse 700px 450px at 50% 85%, rgba(14, 165, 233, 0.26) 0%, transparent 72%),
+                      linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
+    background-attachment: fixed !important;
+}
+
+/* 3. Glassmorphism cards with glowing left accent bar */
+.dash-card,
+.health-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(14, 48, 82, 0.42) 45%, rgba(4, 18, 36, 0.65) 100%) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    border-top: 1px solid rgba(186, 230, 253, 0.55) !important;
+    border-left: 3px solid #22D3EE !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -1px 1px rgba(6, 182, 212, 0.12),
+                inset 4px 0 12px -4px rgba(34, 211, 238, 0.45) !important;
+}
+
+/* KPI cards - distinct tinted glass (no border-left - uses status color inline) */
+.dash-card .kpi-card {
+    background: rgba(2, 12, 27, 0.45) !important;
+    border-top: 1px solid rgba(125, 211, 252, 0.35) !important;
+}
+
+/* Glowing left accent bar for KPI cards without inline border-left */
+.dash-card .kpi-card:not([style*="border-left"]) {
+    border-left: 3px solid #22D3EE !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -1px 1px rgba(6, 182, 212, 0.12),
+                inset 4px 0 12px -4px rgba(34, 211, 238, 0.45) !important;
+}
+
+/* 4. Light mode override for glowing left accent */
+[data-theme="light"] .dash-card,
+[data-theme="light"] .health-card,
+[data-theme="light"] .kpi-card:not([style*="border-left"]) {
+    border-left: 3px solid #0284C7 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -1px 1px rgba(6, 182, 212, 0.12),
+                inset 4px 0 12px -4px rgba(2, 132, 199, 0.25) !important;
+}
+
+/* Additional responsive adjustments */
+@media (max-width: 768px) {
+    .dash-card,
+    .health-card,
+    .kpi-card {
+        margin: 8px;
+        border-radius: 12px;
+    }
+}
+
+/* Multi-vendor banner - amber warning for cheaper alternative (Dark theme) */
+.ai-eval-box.banner-cheaper {
+    border-left-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.15);
+}
+
+.ai-eval-box.banner-cheaper strong {
+    color: #f59e0b;
+}
+
+#poMultiVendorBanner {
+    border-left-color: #92400e;
+}

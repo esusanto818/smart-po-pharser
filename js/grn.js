@@ -129,12 +129,31 @@ document.addEventListener('DOMContentLoaded', () => {
         btnRefreshGrnMonitor.addEventListener('click', loadGrnDashboard);
     }
 
-    btnAuditGrn.addEventListener('click', async () => {
-        const poId = selectPo.value;
-        const text = rawSjText.value.trim();
+    function autoSelectPoFromText(txt) {
+        if (!txt || !selectPo) return '';
+        const m = String(txt).match(/PO-\d{8}-[A-Z0-9]+/i);
+        if (!m) return selectPo.value;
+        const targetNo = m[0].toUpperCase();
+        for (let i = 0; i < selectPo.options.length; i++) {
+            if ((selectPo.options[i].textContent || '').toUpperCase().includes(targetNo)) {
+                selectPo.value = selectPo.options[i].value;
+                selectPo.dispatchEvent(new Event('change'));
+                return selectPo.value;
+            }
+        }
+        return selectPo.value;
+    }
 
-        if (!poId) {
-            showStatus('Pilih Purchase Order referensi terlebih dahulu.', 'error');
+    if (rawSjText) {
+        rawSjText.addEventListener('input', () => autoSelectPoFromText(rawSjText.value));
+    }
+
+    btnAuditGrn.addEventListener('click', async () => {
+        const text = rawSjText.value.trim();
+        const poId = autoSelectPoFromText(text) || selectPo.value;
+
+        if (!poId && !text && !base64SjImage) {
+            showStatus('Pilih Purchase Order atau masukkan teks / foto Surat Jalan.', 'error');
             return;
         }
         if (!text && !base64SjImage) {
@@ -165,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             currentGrnPayload = result;
+            if (result.grn_audit && result.grn_audit.po_id && selectPo) { selectPo.value = String(result.grn_audit.po_id); }
             renderGrnAudit(result);
             showStatus(`Audit 3-Way Matching selesai! (${result.meta.model_used})`, 'info');
 
@@ -209,22 +229,72 @@ document.addEventListener('DOMContentLoaded', () => {
         grnMatchBadge.textContent = matchStatus;
         grnAdvisorText.textContent = grn.catatan_audit || '-';
 
-        const isBlocked = matchStatus === 'OVER_DELIVERY' || matchStatus === 'REJECTED' || matchStatus === 'DUPLICATE_SJ';
-        grnAdvisorBox.className = `advisor-box ${isBlocked ? 'KRITIS' : (matchStatus === 'FULL_MATCH' ? 'AMAN' : 'PERINGATAN')}`;
-        
-        btnConfirmGrn.disabled = isBlocked;
-        btnConfirmGrn.textContent = isBlocked
-            ? '🔒 Ditolak: Duplikat Surat Jalan / Over Delivery'
-            : '✅ Konfirmasi Terima Barang & Tambah Stok Gudang';
-        btnConfirmGrn.style.backgroundColor = isBlocked ? '#9ca3af' : '#16a34a';
-        btnConfirmGrn.style.cursor = isBlocked ? 'not-allowed' : 'pointer';
+        const isOver = matchStatus === 'OVER_DELIVERY';
+        const isHardBlocked = matchStatus === 'REJECTED' || matchStatus === 'DUPLICATE_SJ';
+        grnAdvisorBox.className = `advisor-box ${(isOver || isHardBlocked) ? 'KRITIS' : (matchStatus === 'FULL_MATCH' ? 'AMAN' : 'PERINGATAN')}`;
+
+        let overBox = document.getElementById('grnOverDeliveryActions');
+        if (!overBox) {
+            overBox = document.createElement('div');
+            overBox.id = 'grnOverDeliveryActions';
+            overBox.style.cssText = 'display:none;margin-top:10px;padding:12px;border-radius:8px;background:#1e293b;border:1px solid #f59e0b;';
+            btnConfirmGrn.parentElement.insertAdjacentElement('afterend', overBox);
+        }
+
+        if (isOver) {
+            btnConfirmGrn.style.display = 'none';
+            overBox.style.display = 'block';
+            overBox.innerHTML = `
+                <div style="font-weight:bold;color:#fbbf24;margin-bottom:8px;">⚠️ Terdeteksi Kelebihan Kirim (Over-Delivery) — Pilih Tindakan:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" id="btnAcceptPoAndRetur" class="btn btn-primary" style="background:#16a34a;border:none;">1. Terima Sesuai Sisa PO & Auto-Retur Kelebihan</button>
+                    <button type="button" id="btnRejectAllOver" class="btn btn-secondary" style="background:#dc2626;color:#fff;border:none;">2. Tolak Seluruh Surat Jalan</button>
+                </div>`;
+
+            document.getElementById('btnAcceptPoAndRetur').onclick = async () => {
+                if (!confirm('Terima GRN sesuai sisa kuantitas PO dan buatkan dokumen Retur otomatis untuk kelebihannya?')) return;
+                const btn = document.getElementById('btnAcceptPoAndRetur');
+                btn.disabled = true; btn.textContent = 'Memproses GRN & Auto-Retur...';
+                try {
+                    const r = await fetch('php/process_grn.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'confirm_partial_retur', grn_audit: currentGrnPayload.grn_audit })
+                    });
+                    const j = await r.json();
+                    if (!r.ok || j.status !== 'success') throw new Error(j.message || 'Gagal memproses');
+                    showStatus(j.message, 'info');
+                    overBox.innerHTML = `<div style="color:#22c55e;font-weight:bold;">✓ ${escapeHtml(j.message)}</div>` +
+                        (j.retur_id ? `<div style="margin-top:8px;"><a href="php/print_retur.php?id=${j.retur_id}" target="_blank" class="btn btn-info btn-sm">Cetak Surat Jalan Retur (${escapeHtml(j.no_retur)})</a> <a href="retur.html" class="btn btn-secondary btn-sm">Lihat di Menu Retur →</a></div>` : '');
+                    loadGrnDashboard();
+                } catch (err) {
+                    showStatus(err.message, 'error');
+                    btn.disabled = false;
+                }
+            };
+
+            document.getElementById('btnRejectAllOver').onclick = () => {
+                if (!confirm('Tolak seluruh pengiriman Surat Jalan ini?')) return;
+                btnClearGrn.click();
+                showStatus('Surat Jalan ditolak penuh karena Over-Delivery.', 'error');
+            };
+        } else {
+            overBox.style.display = 'none';
+            btnConfirmGrn.style.display = 'inline-block';
+            btnConfirmGrn.disabled = isHardBlocked;
+            btnConfirmGrn.textContent = isHardBlocked
+                ? '🔒 Ditolak: Duplikat Surat Jalan'
+                : 'Terima Dokumen GRN';
+            btnConfirmGrn.style.backgroundColor = isHardBlocked ? '#9ca3af' : '#16a34a';
+            btnConfirmGrn.style.cursor = isHardBlocked ? 'not-allowed' : 'pointer';
+        }
 
         grnRawJson.textContent = JSON.stringify(result, null, 2);
     }
 
     btnConfirmGrn.addEventListener('click', async () => {
         if (!currentGrnPayload) return;
-        if (!confirm('Konfirmasi Human-in-the-Loop: Catat GRN dan tambahkan qty diterima ke stok_gudang?')) return;
+        if (!confirm('Terima GRN?')) return;
 
         btnConfirmGrn.disabled = true;
         btnConfirmGrn.textContent = 'Menyimpan GRN & Menambah Stok...';
@@ -246,13 +316,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             showStatus(result.message, 'info');
-            btnConfirmGrn.textContent = 'GRN Tersimpan & Stok Bertambah';
+            btnConfirmGrn.textContent = 'Dokumen GRN Tersimpan (Menunggu Putaway WHR)';
             loadGrnDashboard();
 
         } catch (err) {
             showStatus(err.message, 'error');
             btnConfirmGrn.disabled = false;
-            btnConfirmGrn.textContent = '✅ Konfirmasi Terima Barang & Tambah Stok Gudang';
+            btnConfirmGrn.textContent = 'Terima Dokumen GRN';
         }
     });
 

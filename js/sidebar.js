@@ -38,7 +38,7 @@
   function markActive() {
     var page = currentPage();
     var hash = (location.hash || '').replace('#', '');
-    var inWarehouseGroup = (page === 'warehouse' || page === 'issue');
+    var inWarehouseGroup = (page === 'warehouse' || page === 'qc' || page === 'issue' || page === 'retur');
     var links = document.querySelectorAll('.sidebar-nav a[data-page]');
     Array.prototype.forEach.call(links, function (a) {
       var subtab = a.getAttribute('data-subtab');
@@ -48,8 +48,12 @@
       if (isParentWarehouse) {
         // Parent "3. Warehouse (WHR)" ikut aktif saat di halaman warehouse ATAU issue
         isActive = inWarehouseGroup;
+      } else if (subtab === 'qc') {
+        isActive = (page === 'qc');
       } else if (subtab === 'issue') {
         isActive = (page === 'issue');
+      } else if (subtab === 'retur') {
+        isActive = (page === 'retur');
       } else if (subtab && page === 'warehouse') {
         // Submenu warehouse: aktif sesuai hash saat ini (putaway/master/transfer/stok)
         isActive = (hash === subtab) || (!hash && subtab === 'putaway');
@@ -137,6 +141,18 @@
     loadBadges();
     setInterval(loadBadges, REFRESH_MS);
     bindMobileToggle();
+    // Pastikan link halaman terpisah (qc.html, issue.html, retur.html) tidak dicegat oleh hash-router warehouse.js
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest('a.nav-sublink[href$=".html"]');
+      if (a) {
+        var href = a.getAttribute('href');
+        if (href && location.pathname.split('/').pop() !== href) {
+          e.stopImmediatePropagation();
+          window.location.href = href;
+        }
+      }
+    }, true);
+
     // Re-mark saat hash berubah (navigasi submenu warehouse via hash).
     // Listener diberi nama agar mudah di-off bila bentrok dengan halaman lain.
     window.addEventListener('hashchange', onHashChange);
