@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>UAT Checklist End-to-End — Smart PO & AI Integrator</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0b1120; color: #e2e8f0; margin: 0; padding: 20px; }
+  .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; border: 1px solid #1e293b; padding: 16px 20px; border-radius: 10px; margin-bottom: 18px; }
+  .header h1 { margin: 0; font-size: 19px; color: #38bdf8; }
+  .stats { display: flex; gap: 14px; font-size: 13px; align-items: center; }
+  .btn { border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 12px; }
+  .btn-reset { background: #334155; color: #fff; }
+  .btn-export { background: #10b981; color: #052e16; }
+  .sec-title { background: #1e293b; color: #38bdf8; padding: 10px 14px; font-weight: 700; font-size: 13px; border-left: 4px solid #38bdf8; margin-top: 20px; border-radius: 4px; text-transform: uppercase; }
+  .sub-title { background: #0f172a; color: #94a3b8; padding: 7px 14px; font-weight: 700; font-size: 12px; border-bottom: 1px solid #1e293b; }
+  table { width: 100%; border-collapse: collapse; background: #0f172a; font-size: 12.5px; margin-bottom: 8px; }
+  th { text-align: left; padding: 10px 12px; background: #172033; color: #94a3b8; border-bottom: 1px solid #334155; font-size: 12px; }
+  td { padding: 10px 12px; border-bottom: 1px solid #1e293b; vertical-align: top; line-height: 1.45; }
+  .test-box { background: #131c31; border: 1px solid #263554; padding: 7px 10px; border-radius: 6px; font-family: Consolas, monospace; font-size: 11.5px; color: #cbd5e1; }
+  .tag-wa { display: inline-block; background: #065f46; color: #6ee7b7; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  select.st { padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 11px; border: 1px solid #475569; background: #7c2d12; color: #fed7aa; }
+  select.st.PASS { background: #065f46; color: #a7f3d0; border-color: #10b981; }
+  select.st.FAIL { background: #7f1d1d; color: #fecaca; border-color: #ef4444; }
+  input.note { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div><h1>UAT Checklist End-to-End — Smart PO Parser & AI Integrator</h1><small style="opacity:.75;">Pengujian Terarah Desktop & WhatsApp (Setup Awal hingga Pelunasan Finance)</small></div>
+  <div class="stats"><span id="uat-summary">PASS: 0 | FAIL: 0 | PENDING: 0</span><button class="btn btn-export" onclick="exportCsv()">Export CSV</button><button class="btn btn-reset" onclick="resetUat()">Reset</button></div>
+</div>
+<div id="uat-root"></div>
+<script>
+const UAT_DATA = [
+  { section: "1. OTENTIKASI, MANAJEMEN USER & MATRIKS APPROVAL", subs: [{ title: "1.1 Login Session & Pengaturan User (users.html)", cases: [
+    { id: "UAT-01", title: "Login Desktop & Session Lock", desc: "Uji tombol mata password dan login sebagai Manajer Operasional.", data: "User: manajeroperasional | Pass: 123456", exp: "Badge user aktif terkunci di pojok kiri atas sidebar." },
+    { id: "UAT-02", title: "Tambah / Edit User & Matriks Approval", desc: "Uji CRUD user baru dan cek aturan FINANCE (2 Level) & ISSUE (1 Level).", data: "Menu: Manajemen User (users.html)", exp: "User dan aturan level tersimpan ke PostgreSQL." }
+  ]}]},
+  { section: "2. SMART PO, PENGADAAN & ALOKASI STOK PROYEK", subs: [{ title: "2.1 Buat PO, Gabung PO & Release PO (index.html & WA)", cases: [
+    { id: "UAT-03", title: "Buat PO ke-1 & PO ke-2 via WA", desc: "Kirim kebutuhan proyek merr saat stok gudang 0 sak.", data: "[WA] butuh untuk proyek merr semen gresik pcc 40kg 100 sak -> ya buat po\n[WA] butuh untuk proyek merr semen gresik pcc 40kg 50 sak -> ya buat po", exp: "Terbit 2 PO berstatus DRAF (BELUM RILIS) / OPEN." },
+    { id: "UAT-04", title: "Gabung PO & Release PO", desc: "Gabungkan kedua PO OPEN lalu rilis ke vendor.", data: "[WA] gabung po PO-20261213-XXXX\n[WA] release po PO-20261213-XXXX", exp: "Status PO berubah menjadi MENUNGGU KIRIM (RELEASED) total 150 sak." }
+  ]}]},
+  { section: "3. PENERIMAAN BARANG (GRN) & OVER-DELIVERY", subs: [{ title: "3.1 Penerimaan Parsial & Penanganan Kelebihan Kirim (grn.html & WA)", cases: [
+    { id: "UAT-05", title: "Penerimaan GRN Parsial (100 dari 150 sak)", desc: "Terima Surat Jalan pertama sebesar 100 sak.", data: "[WA/Web] SJ-UAT-001 | PO-20261213-XXXX | MAT-001 Qty 100", exp: "Status PO menjadi TERIMA SEBAGIAN — Masuk 100 dari 150 (Kurang 50)." },
+    { id: "UAT-06", title: "Uji Over-Delivery (Kirim 80 sak vs Sisa 50 sak)", desc: "Input SJ ke-2 sebesar 80 sak lalu pilih Opsi 1.", data: "[WA] Terima SJ-UAT-002 MAT-001 Qty 80 -> Balas: 1", exp: "GRN tercatat 50 sak (PO SELESAI 100%) & Auto-Retur terbit untuk 30 sak kelebihannya." }
+  ]}]},
+  { section: "4. WAREHOUSE (PUTAWAY WHR), QC INSPECTION & ISSUE PROYEK", subs: [{ title: "4.1 Putaway, QC, Alokasi & Issue Ketat (warehouse.html, qc.html, issue.html)", cases: [
+    { id: "UAT-07", title: "Putaway GRN -> WHR & QC Inspection (95 Bagus, 5 Jelek)", desc: "Putaway SJ-UAT-001 lalu input hasil QC.", data: "[Web] Putaway WHR\n[WA] qc WHR-20261213-XXXX bagus 95 jelek 5 alasan sak semen robek", exp: "Stok siap pakai bertambah 95 sak; 5 sak jelek ditahan untuk retur." },
+    { id: "UAT-08", title: "Validasi Tolak Issue Tanpa Alokasi -> Buat Alokasi -> Issue & ACC", desc: "Uji tolak issue sebelum alokasi, lalu buat alokasi & issue 40 sak.", data: "[WA] butuh untuk proyek merr semen gresik pcc 40kg 80 sak -> ya alokasikan\n[WA] issue proyek merr semen gresik pcc 40kg 40 sak penerima pak budi -> ACC (1 / Desktop)", exp: "Issue ditolak sebelum alokasi; setelah alokasi & ACC, Kartu Monitoring mencatat sisa kuota 40 sak." }
+  ]}]},
+  { section: "5. RETUR VENDOR & PEMBAYARAN FINANCE (POTONG NOTA & 2-LEVEL APPROVAL)", subs: [{ title: "5.1 Retur Potong Nota & Approval Berjenjang (retur.html & finance.html)", cases: [
+    { id: "UAT-09", title: "Buat Retur Reject QC & Selesaikan ke SELESAI_POTONG_NOTA", desc: "Retur 5 sak rusak hasil QC lalu ubah status ke potong nota.", data: "[WA] buat retur WHR-20261213-XXXX reject qc MAT-001 qty 5 alasan sak robek\n[WA] update status retur RTR-20261213-XXXX menjadi SELESAI_POTONG_NOTA", exp: "Badge hijau Potong Nota Retur muncul di Finance dan memotong sisa tagihan PO." },
+    { id: "UAT-10", title: "Approval Berjenjang Finance (Level 1 SUPERVISOR -> Level 2 DIREKTUR)", desc: "Ajukan pembayaran > Rp 10 Juta lalu uji ACC berjenjang di Desktop/WA.", data: "1. Login 'direktur' (antrean kosong)\n2. Login 'manajeroperasional' -> ACC L1\n3. Login 'direktur' -> ACC L2", exp: "Direktur hanya melihat draf setelah lulus Level 1; setelah ACC L2 status menjadi APPROVED." }
+  ]}]}
+];
+const STATE_KEY = 'rab_uat_state_v1';
+let state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); updateStats(); }
+function updateStats() {
+  let pass = 0, fail = 0, pend = 0;
+  UAT_DATA.forEach(s => s.subs.forEach(sub => sub.cases.forEach(c => {
+    const st = (state[c.id]?.status) || 'PENDING';
+    if (st === 'PASS') pass++; else if (st === 'FAIL') fail++; else pend++;
+  })));
+  document.getElementById('uat-summary').textContent = `PASS: ${pass} | FAIL: ${fail} | PENDING: ${pend}`;
+}
+function render() {
+  const root = document.getElementById('uat-root');
+  root.innerHTML = UAT_DATA.map(sec => {
+    const subsHtml = sec.subs.map(sub => {
+      const rows = sub.cases.map(c => {
+        const cur = state[c.id] || { checked: false, status: 'PENDING', note: '' };
+        const fmtData = c.data.replace(/\[WA[^\]]*\]/g, m => `<span class="tag-wa">${m}</span>`).replace(/\n/g, '<br>');
+        return `<tr><td style="text-align:center;"><input type="checkbox" ${cur.checked ? 'checked' : ''} onchange="onChk('${c.id}', this.checked)"></td><td style="font-family:monospace;font-weight:700;color:#38bdf8;">${c.id}</td><td><b>${c.title}</b><div style="opacity:.8;margin-top:3px;">${c.desc}</div></td><td><div class="test-box">${fmtData}</div></td><td>${c.exp}</td><td><select class="st ${cur.status}" onchange="onSt('${c.id}', this.value)"><option value="PENDING" ${cur.status==='PENDING'?'selected':''}>PENDING</option><option value="PASS" ${cur.status==='PASS'?'selected':''}>PASS</option><option value="FAIL" ${cur.status==='FAIL'?'selected':''}>FAIL</option></select></td><td><input class="note" type="text" placeholder="Catatan / Bug..." value="${(cur.note||'').replace(/"/g,'&quot;')}" oninput="onNote('${c.id}', this.value)"></td></tr>`;
+      }).join('');
+      return `<div class="sub-title">${sub.title}</div><table><thead><tr><th style="width:36px;">Cek</th><th style="width:72px;">ID</th><th style="width:24%;">Sub-Modul & Skenario</th><th style="width:27%;">Contoh Data Uji (Test Data)</th><th style="width:24%;">Ekspektasi Hasil</th><th style="width:105px;">Status</th><th>Catatan</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }).join('');
+    return `<div class="sec-title">${sec.section}</div>${subsHtml}`;
+  }).join('');
+  updateStats();
+}
+window.onChk = (id, v) => { state[id] = { ...(state[id]||{}), checked: v, status: v ? 'PASS' : 'PENDING' }; saveState(); render(); };
+window.onSt = (id, v) => { state[id] = { ...(state[id]||{}), status: v, checked: v === 'PASS' }; saveState(); render(); };
+window.onNote = (id, v) => { state[id] = { ...(state[id]||{}), note: v }; saveState(); };
+window.resetUat = () => { if (confirm('Reset seluruh centang UAT?')) { state = {}; saveState(); render(); } };
+window.exportCsv = () => {
+  let csv = 'ID,Skenario,Status,Catatan\n';
+  UAT_DATA.forEach(s => s.subs.forEach(sub => sub.cases.forEach(c => {
+    const cur = state[c.id] || { status: 'PENDING', note: '' };
+    csv += `"${c.id}","${c.title}","${cur.status}","${(cur.note||'').replace(/"/g,'""')}"\n`;
+  })));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Hasil_UAT_SmartPO.csv'; a.click();
+};
+render();
+</script>
+</body>
+</html>
